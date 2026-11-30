@@ -395,13 +395,34 @@ export class SignoffMinistryBudgetProposalComponent {
     //     });
     //   }
     // }
+    async CancelSelectedSignOff() {
+        const selectedRows = this.griddata.filter((item: any) => item.selected && item.Status_Id != 6);
+        if (!selectedRows.length) {
+            basicAlert('warning', 'กรุณาเลือกรายการที่ต้องการยกเลิก Sign Off', '');
+            return;
+        }
+        const confirmed = await confirmAlert('info', `ต้องการยกเลิก Sign Off ${selectedRows.length} รายการ ?`, '');
+        if (!confirmed) return;
+        const cancelRemark = (await cancelTracking() || '').trim();
+        const firstRequestId = selectedRows[0].Request_Id;
+        const model = {
+            FUNC_CODE: 'FUNC-Cancel_Sing_Off_MinistryBudgetProposal_Budget_Request',
+            List_Budget_Request: selectedRows.map((item: any) => ({ Request_Id: item.Request_Id, Status_Number: 8 })),
+            SignOff_Remark: { Remark_Id: 0, Remark: cancelRemark, Status_Id: 8, Fk_Request_Id: firstRequestId, Fk_Plan_Id: firstRequestId }
+        };
+        this.serviceebud.GatewayGetData(model).subscribe(() => {
+            basicAlert('success', `ยกเลิกการ Sign Off แล้ว ${selectedRows.length} รายการ`, '');
+            this.get_data();
+        });
+    }
+
     async SignOff() {
 
         const userConfirmed = await confirmAlert('info', 'ต้องการ Sign Off ข้อมูลคำของบประมาณ ?', '');
 
         if (!userConfirmed) return;
 
-        const selectedRows = this.griddata.filter(x => x.selected);
+        const selectedRows = this.griddata.filter((x: any) => x.selected && x.Status_Id != 6);
 
         if (selectedRows.length === 0) {
             basicAlert('warning', 'กรุณาเลือกรายการ', '');

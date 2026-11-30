@@ -51,9 +51,9 @@
                             </div>
 
                             <div>
-                                <!-- <button class="btn btn-light me-2" (click)="CancelSignOff()">
-                            ยกเลิกการยืนยันข้อมูล
-                        </button> -->
+                                <button class="btn btn-danger me-2" type="button" (click)="CancelSelectedSignOff()">
+                                    <i class="ri-close-circle-line me-1"></i> ยกเลิก Sign Off ที่เลือก
+                                </button>
 
                                 <button class="btn btn-success text-black" (click)="SignOff()">
                                     Sign off ข้อมูล
@@ -91,10 +91,7 @@
                             @for(data of pagedGriddata; track $index){
                             <tr>
                                 <td class="text-center">
-                                    <input type="checkbox" [(ngModel)]="data.selected" [disabled]="data.Status_Id == 6"
-                                        [style.accent-color]="data.Status_Id == 6 ? '#bfbfbf' : ''"
-                                        [style.opacity]="data.Status_Id == 6 ? '0.5' : '1'"
-                                        [style.cursor]="data.Status_Id == 6 ? 'not-allowed' : 'pointer'">
+                                    <input type="checkbox" [(ngModel)]="data.selected">
                                 </td>
                                 <td>{{pageStartIndex + $index}}</td>
                                 <td class="text-center">{{data.Department_Short_Name}}</td>

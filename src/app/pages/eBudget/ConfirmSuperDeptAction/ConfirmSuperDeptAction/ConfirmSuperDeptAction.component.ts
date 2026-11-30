@@ -357,13 +357,35 @@ export class ConfirmSuperDeptActionComponent {
 
 
 
+    async CancelSelectedConfirm() {
+        const selectedRows = this.griddata.filter((item: any) => item.selected && item.Status_Id == 5);
+        if (!selectedRows.length) {
+            basicAlert('warning', 'กรุณาเลือกรายการที่ต้องการยกเลิกการยืนยัน', '');
+            return;
+        }
+        const confirmed = await confirmAlert('info', `ต้องการยกเลิกการยืนยัน ${selectedRows.length} รายการ ?`, '');
+        if (!confirmed) return;
+        const cancelRemark = (await cancelTracking() || '').trim();
+        if (!cancelRemark) return;
+        const firstRow = selectedRows[0];
+        const model = {
+            FUNC_CODE: 'FUNC-Cancel_Confirm_Budget_Plan_SuperDeptAction',
+            List_Budget_Plan: selectedRows.map((item: any) => ({ Plan_Id: item.Plan_Id })),
+            SignOff_Remark: { Remark_Id: Number(firstRow.Remark_Id || firstRow.SignOff_Remark_Id || 0), Remark: cancelRemark, Status_Id: 8, Fk_Plan_Id: firstRow.Plan_Id }
+        };
+        this.serviceebud.GatewayGetData(model).subscribe(() => {
+            basicAlert('success', `ยกเลิกการยืนยันแล้ว ${selectedRows.length} รายการ`, '');
+            this.get_data();
+        });
+    }
+
     async Confirm() {
 
         const userConfirmed = await confirmAlert('info', 'ต้องการยืนยันข้อมูลแผนปฎิบัติการ ?', '');
 
         if (!userConfirmed) return;
 
-        const selectedRows = this.griddata.filter(x => x.selected);
+        const selectedRows = this.griddata.filter((x: any) => x.selected && x.Status_Id != 5);
 
         if (selectedRows.length === 0) {
             basicAlert('warning', 'กรุณาเลือกรายการ', '');

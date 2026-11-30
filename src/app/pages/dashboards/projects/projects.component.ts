@@ -204,11 +204,15 @@ export class ProjectsComponent implements OnInit {
         isCarryOver: row?.Is_Carry_Over === true || Number(row?.Is_Carry_Over) === 1,
         plan: row?.Plan_Name || '-',
         budget: 0,
+        transfer: this.toDashboardNumber(row?.Total_Transfer_Amount),
         used: 0,
         withdraw: 0
       };
 
       current.budget += this.toDashboardNumber(row?.Adjust || row?.Total_Plan);
+      // Total_Transfer_Amount is already the API total for this plan, so it
+      // must be assigned once rather than added for every expense row.
+      current.transfer = this.toDashboardNumber(row?.Total_Transfer_Amount);
       current.used += this.toDashboardNumber(row?.Sum_Used);
       current.withdraw += this.toDashboardNumber(row?.Sum_Withdraw);
       grouped.set(key, current);

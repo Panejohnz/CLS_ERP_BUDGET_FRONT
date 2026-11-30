@@ -400,6 +400,7 @@
                             <th>หน่วยงานรับผิดชอบ</th>
                             <th>สถานะการดำเนินงาน</th>
                             <th class="text-end">งบประมาณ (บาท)</th>
+                            <th class="text-end">โอนเปลี่ยนแปลง<br>(บาท)</th>
                             <th class="text-end">ผลการใช้จ่าย<br>(บาท / %)</th>
                             <th class="text-end">ผลการเบิกจ่าย<br>(บาท / %)</th>
                             <th class="text-end">คงเหลือเบิกจ่าย<br>(บาท)</th>
@@ -417,6 +418,7 @@
                                 <strong [style.color]="row.operationColor">{{ row.progress | number:'1.0-0' }}%</strong>
                             </td>
                             <td class="text-end">{{ row.budget | number:'1.2-2' }}</td>
+                            <td class="text-end">{{ row.transfer | number:'1.2-2' }}</td>
                             <td class="text-end project-amount-cell">{{ row.used | number:'1.2-2' }}
                                 <small>({{ row.usedPercent | number:'1.2-2' }}%)</small>
                             </td>
@@ -432,7 +434,7 @@
                             </td>
                         </tr>
                         <tr *ngIf="!filteredProjectDashboardRows.length">
-                            <td colspan="9" class="text-center text-muted py-5">ไม่พบข้อมูลโครงการ</td>
+                            <td colspan="10" class="text-center text-muted py-5">ไม่พบข้อมูลโครงการ</td>
                         </tr>
                     </tbody>
                 </table>

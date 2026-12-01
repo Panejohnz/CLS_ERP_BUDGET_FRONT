@@ -306,12 +306,7 @@ export class SingOffSuperDeptActionComponent {
         const checked = event.target.checked;
 
         this.griddata.forEach((item: any) => {
-
-            // ไม่เลือกแถวที่ status = 6
-            if (item.Status_Id != 6) {
-                item.selected = checked;
-            }
-
+          item.selected = checked;
         });
 
     }
@@ -422,7 +417,7 @@ export class SingOffSuperDeptActionComponent {
 
         if (!userConfirmed) return;
 
-        const selectedRows = this.griddata.filter((x: any) => x.selected && x.Status_Id != 6);
+        const selectedRows = this.griddata.filter((x: any) => x.selected && x.Status_Id == 5);
 
         if (selectedRows.length === 0) {
             basicAlert('warning', 'กรุณาเลือกรายการ', '');

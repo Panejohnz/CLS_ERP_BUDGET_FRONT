@@ -337,14 +337,9 @@ export class SingOffPlaningComponent {
 
     const checked = event.target.checked;
 
-    this.griddata.forEach((item: any) => {
-
-      // ไม่เลือกแถวที่ status = 3
-      if (item.Status_Id != 3) {
+      this.griddata.forEach((item: any) => {
         item.selected = checked;
-      }
-
-    });
+      });
 
   }
 

@@ -337,14 +337,9 @@ export class ConfirmPlanningComponent {
 
     const checked = event.target.checked;
 
-    this.griddata.forEach((item: any) => {
-
-      // ไม่เลือกแถวที่ status = 2
-      if (item.Status_Id != 2) {
+      this.griddata.forEach((item: any) => {
         item.selected = checked;
-      }
-
-    });
+      });
 
   }
 

@@ -320,12 +320,7 @@ export class ConfirmActionComponent {
         const checked = event.target.checked;
 
         this.griddata.forEach((item: any) => {
-
-            // ไม่เลือกแถวที่ status = 5
-            if (item.Status_Id != 5) {
-                item.selected = checked;
-            }
-
+          item.selected = checked;
         });
 
     }

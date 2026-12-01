@@ -311,14 +311,9 @@ export class SignoffMinistryPlanningComponent {
 
     const checked = event.target.checked;
 
-    this.griddata.forEach((item: any) => {
-
-      // ไม่เลือกแถวที่ status = 6
-      if (item.Status_Id != 6) {
+      this.griddata.forEach((item: any) => {
         item.selected = checked;
-      }
-
-    });
+      });
 
   }
 
@@ -424,7 +419,7 @@ export class SignoffMinistryPlanningComponent {
 
     if (!userConfirmed) return;
 
-        const selectedRows = this.griddata.filter((x: any) => x.selected && x.Status_Id != 6);
+        const selectedRows = this.griddata.filter((x: any) => x.selected && x.Status_Id == 6);
 
     if (selectedRows.length === 0) {
       basicAlert('warning', 'กรุณาเลือกรายการ', '');

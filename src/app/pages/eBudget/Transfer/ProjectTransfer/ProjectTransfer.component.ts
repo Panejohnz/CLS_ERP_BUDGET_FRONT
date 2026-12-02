@@ -326,6 +326,8 @@ export class ProjectTransferComponent
   displayAmount: string = '';
   displayProjectBudget: string = '';
   displayBalance: string = '';
+  private balanceLoading = false;
+  private balanceReady = false;
 
   formatCurrency(
     event: Event,
@@ -465,6 +467,8 @@ export class ProjectTransferComponent
 
     this.form.projectBudget = 0;
     this.form.balance = 0;
+    this.balanceLoading = false;
+    this.balanceReady = false;
     this.displayProjectBudget = '';
     this.displayBalance = '';
     this.fromPlanDetails = [];
@@ -846,6 +850,8 @@ export class ProjectTransferComponent
     const bgYear = Number(this.currentYear || 0);
 
     if (!departmentId || !planId || !bgYear) {
+      this.balanceLoading = false;
+      this.balanceReady = false;
       this.form.balance = totalPlan;
       this.displayBalance = this.masterService.formatNumber(totalPlan);
       return;
@@ -855,8 +861,10 @@ export class ProjectTransferComponent
     // loading, so the balance field never appears blank after selection.
     this.form.balance = totalPlan;
     this.displayBalance = this.masterService.formatNumber(totalPlan);
+    this.balanceLoading = true;
+    this.balanceReady = false;
 
-    this.servicebud.GetBudgetPlanSumUse(bgYear, departmentId, planId)
+    this.servicebud.GetBudgetPlanSumUsePo(bgYear, departmentId, planId)
       .subscribe({
         next: (response: any) => {
           if (
@@ -866,19 +874,40 @@ export class ProjectTransferComponent
             return;
           }
 
-          const usedAmount = (response?.List_Sum_Use_Amount_Budget_Plan_Api || [])
-            .reduce(
-              (total: number, item: any) => total + Number(item?.sum_use_amount || 0),
-              0
+          const rows = response?.List_Sum_Use_Po_Amount_Budget_Plan_Api
+            || response?.List_Sum_Use_Po_Budget_Plan_Api
+            || response?.List_Sum_Use_Amount_Budget_Plan_Api
+            || response?.Data
+            || response?.data
+            || (Array.isArray(response) ? response : null)
+            || [];
+          const resultRows = Array.isArray(rows) ? rows : [rows];
+          const readAmount = (item: any, fieldNames: string[]): number => {
+            const actualKey = Object.keys(item || {}).find((key: string) =>
+              fieldNames.some((fieldName: string) => key.toLowerCase() === fieldName.toLowerCase())
             );
+            return Number(actualKey ? item[actualKey] : 0) || 0;
+          };
+          const totals = resultRows.reduce(
+            (result: { transferAmount: number; poAmount: number; usedAmount: number }, item: any) => ({
+              transferAmount: result.transferAmount + readAmount(item, ['transfer_amount', 'Transfer_Amount']),
+              poAmount: result.poAmount + readAmount(item, ['po', 'po_amount', 'Po_Amount', 'PO_Amount']),
+              usedAmount: result.usedAmount + readAmount(item, ['sum_use_amount', 'Sum_Use_Amount'])
+            }),
+            { transferAmount: 0, poAmount: 0, usedAmount: 0 }
+          );
 
-          this.form.balance = Math.max(0, totalPlan - usedAmount);
+          this.form.balance = totalPlan + totals.transferAmount - totals.poAmount - totals.usedAmount;
           this.displayBalance = this.masterService.formatNumber(this.form.balance);
+          this.balanceLoading = false;
+          this.balanceReady = true;
 
 
         },
         error: (error: any) => {
           console.error('Unable to load used budget amount.', error);
+          this.balanceLoading = false;
+          this.balanceReady = false;
           this.form.balance = totalPlan;
           this.displayBalance = this.masterService.formatNumber(totalPlan);
         }
@@ -1175,6 +1204,33 @@ export class ProjectTransferComponent
   }
 
   save(modal?: any) {
+    if (this.balanceLoading) {
+      basicAlert('warning', 'กำลังตรวจสอบจำนวนเงินคงเหลือ กรุณารอสักครู่', '');
+      return;
+    }
+
+    if (!this.balanceReady) {
+      basicAlert('warning', 'ไม่สามารถตรวจสอบจำนวนเงินคงเหลือได้ กรุณาเลือกรายการต้นทางใหม่อีกครั้ง', '');
+      return;
+    }
+
+    const transferAmount = Number(this.form.Transfer_Amount || 0);
+    const availableBalance = Number(this.form.balance || 0);
+
+    if (!Number.isFinite(transferAmount) || transferAmount <= 0) {
+      basicAlert('warning', 'กรุณาระบุจำนวนเงินโอนมากกว่า 0 บาท', '');
+      return;
+    }
+
+    if (transferAmount > availableBalance) {
+      basicAlert(
+        'warning',
+        `จำนวนเงินคงเหลือไม่เพียงพอ (คงเหลือ ${this.masterService.formatNumber(availableBalance)} บาท)`,
+        ''
+      );
+      return;
+    }
+
     const fromPlan = this.fromPlans.find(
       (x: any) =>
         Number(x.Plan_Id)
@@ -1671,6 +1727,8 @@ export class ProjectTransferComponent
     this.displayAmount = '';
     this.displayProjectBudget = '';
     this.displayBalance = '';
+    this.balanceLoading = false;
+    this.balanceReady = false;
     this.fromPlanDetails = [];
     this.fromPlanDetailsLoading = false;
 

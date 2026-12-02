@@ -105,6 +105,23 @@ export class EbudgetService {
         );
     }
 
+    GetBudgetPlanSumUsePo(bgYear: number, departmentId: number, planId: number) {
+        let params = new HttpParams()
+            .set('BgYear', String(bgYear))
+            .set('Dept', String(departmentId))
+            .set('Plan_Id', String(planId));
+
+        const token = this.getStoredToken();
+        if (token) {
+            params = params.set('Token', token);
+        }
+
+        return this.http.get<any>(
+            'https://bfast.pacc.go.th/CLS_ERP_API/Finance_Api/Get_Data_Budget_Plan_Sum_Use_Po_By_BgYear_Dept',
+            { params }
+        );
+    }
+
     private getStoredToken(): string | null {
         const token = localStorage.getItem('token')
             || localStorage.getItem('userToken')

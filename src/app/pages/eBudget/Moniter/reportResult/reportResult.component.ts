@@ -66,6 +66,7 @@ export class ReportResultComponent
   };
   Mas_Unit_Lists: any
   private usedAmountLoadVersion = 0;
+  private transferAmountLoadVersion = 0;
   private progressLoadVersion = 0;
   private reportTableDragging = false;
   private reportTableDragMoved = false;
@@ -215,6 +216,7 @@ export class ReportResultComponent
           ? response.List_Budget_Plan_Data_Table.Data
           : [];
         this.loadUsedAmounts(this.allData);
+        this.loadTransferAmounts(this.allData);
         this.department = Array.isArray(response.Mas_Department_Lists)
           ? response.Mas_Department_Lists
           : [];
@@ -269,6 +271,65 @@ export class ReportResultComponent
           }
         });
     });
+  }
+
+  private loadTransferAmounts(rows: any[]): void {
+    const loadVersion = ++this.transferAmountLoadVersion;
+    const bgYear = Number(this.currentYear || 0);
+
+    rows.forEach((row: any) => row.Transfer_Amount = 0);
+    if (!bgYear || rows.length === 0) return;
+
+    this.servicebud.GatewayGetData({
+      FUNC_CODE: 'FUNC-GET_Budget_Plan_Transfer',
+      BgYear: bgYear
+    }).subscribe({
+      next: (response: any) => {
+        if (loadVersion !== this.transferAmountLoadVersion) return;
+
+        const transfers = Array.isArray(response?.List_Budget_Plan_Transfer_Data_Table?.Data)
+          ? response.List_Budget_Plan_Transfer_Data_Table.Data
+          : [];
+        const transferByPlan = new Map<string, number>();
+
+        transfers.forEach((item: any) => {
+          const amount = this.toApiAmount(item?.Transfer_Amount);
+          const fromKey = this.getPlanDepartmentKey(
+            item?.From_Plan_Id,
+            item?.From_Department_Id
+          );
+          const toKey = this.getPlanDepartmentKey(
+            item?.To_Plan_Id,
+            item?.To_Department_Id
+          );
+
+          if (fromKey) {
+            transferByPlan.set(fromKey, (transferByPlan.get(fromKey) || 0) - amount);
+          }
+          if (toKey) {
+            transferByPlan.set(toKey, (transferByPlan.get(toKey) || 0) + amount);
+          }
+        });
+
+        rows.forEach((row: any) => {
+          const key = this.getPlanDepartmentKey(row?.Plan_Id, row?.Department_Id);
+          row.Transfer_Amount = key ? (transferByPlan.get(key) || 0) : 0;
+        });
+      },
+      error: () => {
+        if (loadVersion === this.transferAmountLoadVersion) {
+          rows.forEach((row: any) => row.Transfer_Amount = 0);
+        }
+      }
+    });
+  }
+
+  private getPlanDepartmentKey(planId: any, departmentId: any): string {
+    const normalizedPlanId = Number(planId || 0);
+    const normalizedDepartmentId = Number(departmentId || 0);
+    return normalizedPlanId && normalizedDepartmentId
+      ? `${normalizedPlanId}_${normalizedDepartmentId}`
+      : '';
   }
 
   private loadReportProgressMasters(): void {

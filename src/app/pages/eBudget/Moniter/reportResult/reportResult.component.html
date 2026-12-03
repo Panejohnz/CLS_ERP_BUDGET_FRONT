@@ -528,7 +528,7 @@
 
                         <td class="text-end">
 
-                            {{data.Total_Plan | number:'1.2-2'}}
+                            {{((data.Total_Plan || 0) + (data.Transfer_Amount || 0)) | number:'1.2-2'}}
 
                         </td>
 
@@ -690,6 +690,7 @@
                         <th colspan="4" style="width:17%">ไตรมาส 3</th>
                         <th colspan="4" style="width:17%">ไตรมาส 4</th>
                         <th rowspan="2" style="width:5%">รวมแผนเงิน</th>
+                        <th rowspan="2" style="width:5%">โอนเปลี่ยนแปลง</th>
                         <th rowspan="2" style="width:5%">ผลการใช้จ่าย</th>
                         <th rowspan="2" style="width:5%">ผลการเบิกจ่าย</th>
                         <!-- <th rowspan="2">ลบ</th> -->
@@ -774,12 +775,14 @@
                                     </td>
 
                                     <td>
-                                        <input class="form-control  text-end" [(ngModel)]="q.months[rowIndex].actual"
+                                        <input class="form-control text-end" mask="separator.2" thousandSeparator=","
+                                            decimalMarker="." inputmode="decimal" [(ngModel)]="q.months[rowIndex].actual"
                                             style="background-color: #ebeff3;" readonly>
                                     </td>
 
                                     <td>
-                                        <input class="form-control  text-end" [(ngModel)]="q.months[rowIndex].resbill"
+                                        <input class="form-control text-end" mask="separator.2" thousandSeparator=","
+                                            decimalMarker="." inputmode="decimal" [(ngModel)]="q.months[rowIndex].resbill"
                                             style="background-color: #ebeff3;" readonly>
                                     </td>
 
@@ -787,6 +790,10 @@
 
                                 <td *ngIf="rowIndex === 0" rowspan="3" class="fw-semibold text-end">
                                     {{ getProjectActivityPlanTotal(act) | number:'1.2-2' }}
+                                </td>
+
+                                <td *ngIf="rowIndex === 0" rowspan="3" class="fw-semibold text-end">
+                                    {{ (i === 0 ? selectedPlanTransferAmount : 0) | number:'1.2-2' }}
                                 </td>
 
                                 <td *ngIf="rowIndex === 0" rowspan="3" class="fw-semibold text-end">
@@ -810,7 +817,7 @@
 
                         <!-- ส่วนล่างกิจกรรมหลัก -->
                         <tr class="activity-report-separator">
-                            <td colspan="21"></td>
+                            <td colspan="22"></td>
                         </tr>
 
                         <!-- SubActivities -->
@@ -860,12 +867,14 @@
                                         </td>
 
                                         <td>
-                                            <input class="form-control form-control-sm text-end"
+                                            <input class="form-control form-control-sm text-end" mask="separator.2"
+                                                thousandSeparator="," decimalMarker="." inputmode="decimal"
                                                 [(ngModel)]="q.months[rowIndex].actual">
                                         </td>
 
                                         <td>
-                                            <input class="form-control form-control-sm text-end"
+                                            <input class="form-control form-control-sm text-end" mask="separator.2"
+                                                thousandSeparator="," decimalMarker="." inputmode="decimal"
                                                 [(ngModel)]="q.months[rowIndex].resbill">
                                         </td>
 
@@ -873,6 +882,10 @@
 
                                     <td *ngIf="rowIndex === 0" rowspan="3" class="fw-semibold text-end">
                                         {{ getProjectActivityPlanTotal(sub) | number:'1.2-2' }}
+                                    </td>
+
+                                    <td *ngIf="rowIndex === 0" rowspan="3" class="fw-semibold text-end">
+                                        0.00
                                     </td>
 
                                     <td *ngIf="rowIndex === 0" rowspan="3" class="fw-semibold text-end">
@@ -895,7 +908,7 @@
 
                             <!-- ส่วนล่าง SubActivities -->
                             <tr class="activity-report-separator">
-                                <td colspan="21"></td>
+                                <td colspan="22"></td>
                             </tr>
 
                         </ng-container>
@@ -909,6 +922,10 @@
 
                         <td class="text-end text-white">
                             {{ getProjectGrandPlanTotal() | number:'1.2-2' }}
+                        </td>
+
+                        <td class="text-end text-white">
+                            {{ selectedPlanTransferAmount | number:'1.2-2' }}
                         </td>
 
                         <td class="text-end text-white">
@@ -1087,12 +1104,12 @@
 
                         <th rowspan="2" style="width: 5%;">
 
-                            เพิ่ม/ลด
+                            รวมแผนเงิน
 
                         </th>
                         <th rowspan="2" style="width: 5%;">
 
-                            รวมแผนเงิน
+                            โอนเปลี่ยนแปลง
 
                         </th>
 
@@ -1211,13 +1228,13 @@
                             <!-- TOTAL PLAN -->
                             <td *ngIf="mi === 0" [attr.rowspan]="3" class="text-end text-black">
 
-                                {{ (i === 0 ? selectedPlanTransferAmount : 0) | number }}
+                                {{ getTotalActual(item) | number:'1.2-2' }}
                             </td>
 
-                            <!-- TOTAL PLAN -->
+                            <!-- TRANSFER -->
                             <td *ngIf="mi === 0" [attr.rowspan]="3" class="text-end text-black">
 
-                                {{ getTotalActual(item) | number }}
+                                {{ (i === 0 ? selectedPlanTransferAmount : 0) | number:'1.2-2' }}
                             </td>
 
                             <!-- TOTAL ACTUAL -->
@@ -1248,12 +1265,12 @@
                                 </td> -->
 
                         <td class="text-end text-white">
-                            {{ selectedPlanTransferAmount | number }}
+
+                            {{ getGrandActual() | number:'1.2-2' }}
                         </td>
 
                         <td class="text-end text-white">
-
-                            {{ getGrandActual() | number }}
+                            {{ selectedPlanTransferAmount | number:'1.2-2' }}
                         </td>
 
                         <td class="text-end text-white">

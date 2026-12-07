@@ -2,8 +2,8 @@
     <table class="table table-bordered text-center expense-table align-middle mb-0" style="table-layout: fixed;">
         <thead class="text-center text-white expense-table-header">
             <tr>
-                <th rowspan="2">รายการ</th>
                 <th rowspan="2">องค์ประชุม</th>
+                <th rowspan="2">จำนวนคดี</th>
                 <th rowspan="2">คน</th>
                 <th colspan="3">ประมาณการค่าใช้จ่าย</th>
                 <th rowspan="2">ค่าใช้จ่ายต่อคดี</th>
@@ -25,7 +25,7 @@
 
                     <input type="text" class="form-control text-center" mask="separator.2" thousandSeparator=","
                         decimalMarker="." inputmode="decimal" min="0" [(ngModel)]="row.committee"
-                        (ngModelChange)="calculate(row)" placeholder="ระบุจำนวนองค์ประชุม">
+                        (ngModelChange)="calculate(row)" placeholder="ระบุจำนวนจำนวนคดี">
                 </td>
                 <td>
                     <input type="text" mask="separator.2" thousandSeparator="," decimalMarker="." inputmode="decimal"

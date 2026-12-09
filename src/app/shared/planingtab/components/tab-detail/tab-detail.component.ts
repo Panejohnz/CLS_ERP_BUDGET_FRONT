@@ -291,7 +291,7 @@ export class TabDetailComponent implements OnInit, OnChanges {
   }
   async removeObjective(i: number, item: any) {
 
-    const userConfirmed = await confirmAlert('info', '\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e25\u0e1a\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 ?', '');
+    const userConfirmed = await confirmAlert('info', 'ต้องการลบข้อมูล ?', '');
 
     if (!userConfirmed) {
       return;
@@ -353,7 +353,7 @@ export class TabDetailComponent implements OnInit, OnChanges {
 
   async removeOutput(i: number, item: any) {
 
-    const userConfirmed = await confirmAlert('info', '\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e25\u0e1a\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 ?', '');
+    const userConfirmed = await confirmAlert('info', 'ต้องการลบข้อมูล ?', '');
 
     if (!userConfirmed) {
       return;
@@ -387,7 +387,7 @@ export class TabDetailComponent implements OnInit, OnChanges {
 
   async removeOutcome(i: number, item: any) {
 
-    const userConfirmed = await confirmAlert('info', '\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e25\u0e1a\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 ?', '');
+    const userConfirmed = await confirmAlert('info', 'ต้องการลบข้อมูล ?', '');
 
     if (!userConfirmed) {
       return;
@@ -421,7 +421,7 @@ export class TabDetailComponent implements OnInit, OnChanges {
 
   async removeExpectedResult(i: number) {
 
-    const userConfirmed = await confirmAlert('info', '\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e25\u0e1a\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 ?', '');
+    const userConfirmed = await confirmAlert('info', 'ต้องการลบข้อมูล ?', '');
 
     if (!userConfirmed) {
       return;
@@ -439,7 +439,7 @@ export class TabDetailComponent implements OnInit, OnChanges {
 
   async removeTargetGroup(i: number, item: any) {
 
-    const userConfirmed = await confirmAlert('info', '\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e25\u0e1a\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 ?', '');
+    const userConfirmed = await confirmAlert('info', 'ต้องการลบข้อมูล ?', '');
 
     if (!userConfirmed) {
       return;

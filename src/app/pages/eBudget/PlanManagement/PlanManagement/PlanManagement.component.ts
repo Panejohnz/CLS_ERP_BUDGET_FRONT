@@ -30,6 +30,7 @@ export class PlanManagementComponent {
   allData: any[] = [];
   department: any[] = []
   selectedDepartmentId: any = null;
+  private selectedDepartmentFilterSnapshot: any = null;
   selectedPlanName: string | null = null;
   selectedProductName: string | null = null;
   selectedActivityName: string | null = null;
@@ -109,10 +110,10 @@ export class PlanManagementComponent {
     return false;
   }
 
-  private resetDepartmentSelection(): void {
+  private restoreDepartmentSelection(): void {
     this.selectedDepartmentId = this.isDepartmentLocked
       ? this.userSession?.permissionData?.Department_id ?? null
-      : null;
+      : this.selectedDepartmentFilterSnapshot;
   }
 
   ngOnInit(): void {
@@ -240,6 +241,7 @@ export class PlanManagementComponent {
   }
 
   onDepartmentFilterChange() {
+    this.selectedDepartmentFilterSnapshot = this.selectedDepartmentId;
     this.selectedPlanName = null;
     this.selectedProductName = null;
     this.selectedActivityName = null;
@@ -306,6 +308,8 @@ export class PlanManagementComponent {
       return;
 
     }
+
+    this.selectedDepartmentFilterSnapshot = this.selectedDepartmentId;
 
     if (data?.Plan_Id) {
 
@@ -625,7 +629,7 @@ export class PlanManagementComponent {
 
       (result: any) => {
 
-        this.resetDepartmentSelection();
+        this.restoreDepartmentSelection();
 
         this.get_data();
 
@@ -633,7 +637,7 @@ export class PlanManagementComponent {
 
       (reason: any) => {
 
-        this.resetDepartmentSelection();
+        this.restoreDepartmentSelection();
 
         this.get_data();
 

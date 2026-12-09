@@ -141,6 +141,7 @@ export class TabDetailComponent implements OnInit, OnChanges {
       this.model.Project_Objective.push({ Name: '' });
     }
     this.objectives = this.model.Project_Objective;
+    this.resequenceObjectives();
 
     if (!this.model.Project_Output) {
       this.model.Project_Output = [];
@@ -243,8 +244,7 @@ export class TabDetailComponent implements OnInit, OnChanges {
     };
 
     this.objectives.push(newItem);
-
-    this.model.Project_Objective = [...this.objectives];
+    this.resequenceObjectives();
   }
 
   convertToApiDate(date: any): string {
@@ -298,6 +298,8 @@ export class TabDetailComponent implements OnInit, OnChanges {
     }
     if (!item.Project_Objectives_Id) {
       this.objectives.splice(i, 1);
+      this.resequenceObjectives();
+      return;
     }
     let model = {
       FUNC_CODE: "FUNC-Delete_Project_Objectives",
@@ -306,8 +308,24 @@ export class TabDetailComponent implements OnInit, OnChanges {
     var getData = this.serviceebud.GatewayGetData(model);
     getData.subscribe((response: any) => {
       this.objectives.splice(i, 1);
+      this.resequenceObjectives();
     })
 
+  }
+
+  private resequenceObjectives(): void {
+    if (!Array.isArray(this.objectives)) {
+      return;
+    }
+
+    this.objectives.forEach((item: any, index: number) => {
+      item.Seq = index + 1;
+      const objectiveText = String(item.Name ?? '')
+        .replace(/^\s*\d+\.\s*/, '')
+        .trimStart();
+      item.Name = `${item.Seq}. ${objectiveText}`;
+    });
+    this.model.Project_Objective = this.objectives;
   }
 
   addOutput() {

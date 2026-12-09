@@ -269,18 +269,7 @@ export class ProjectPlanningComponent {
         ? response.Mas_Activity_Lists
         : [];
 
-      if (this.selectedDepartmentId != null) {
-        const matchedDepartment = this.department.find(
-          (item: any) => String(item.Department_Id) === String(this.selectedDepartmentId)
-        );
-
-        if (matchedDepartment) {
-          this.selectedDepartmentId = matchedDepartment.Department_Id;
-          this.selectedDepartmentIds = [matchedDepartment.Department_Id];
-        }
-      }
-
-      this.syncLockedDepartmentFilter();
+      this.restoreDepartmentFilter();
       this.buildFilterOptions();
       this.griddata = [...this.allData];
       this.applyFilter();
@@ -303,6 +292,7 @@ export class ProjectPlanningComponent {
 
   }
   selectedDepartmentId: any = null;
+  private selectedDepartmentFilterSnapshot: any[] = [];
   private buildFilterOptions() {
     this.updateCascadingFilterOptions();
   }
@@ -334,6 +324,28 @@ export class ProjectPlanningComponent {
 
     this.selectedDepartmentId = matchedDepartment?.Department_Id ?? this.lockedDepartmentId;
     this.selectedDepartmentIds = [this.selectedDepartmentId];
+    this.selectedDepartmentFilterSnapshot = [...this.selectedDepartmentIds];
+  }
+
+  private restoreDepartmentFilter(): void {
+    if (this.isDepartmentLocked) {
+      this.syncLockedDepartmentFilter();
+      return;
+    }
+
+    const idsToRestore = this.selectedDepartmentFilterSnapshot.length
+      ? this.selectedDepartmentFilterSnapshot
+      : this.selectedDepartmentIds;
+    const availableDepartmentIds = new Set(
+      this.department.map((item: any) => String(item.Department_Id))
+    );
+
+    this.selectedDepartmentIds = idsToRestore.filter(
+      departmentId => availableDepartmentIds.has(String(departmentId))
+    );
+    this.selectedDepartmentId = this.selectedDepartmentIds.length === 1
+      ? this.selectedDepartmentIds[0]
+      : null;
   }
 
   private getSelectedDepartmentIds(): any[] {
@@ -393,6 +405,7 @@ export class ProjectPlanningComponent {
     } else if (!this.isDepartmentLocked) {
       this.selectedDepartmentId = null;
     }
+    this.selectedDepartmentFilterSnapshot = [...this.selectedDepartmentIds];
 
     this.selectedPlanName = null;
     this.selectedProductName = null;
@@ -456,6 +469,7 @@ export class ProjectPlanningComponent {
   }
   fullModal(modal: any, data: any) {
 
+    this.selectedDepartmentFilterSnapshot = [...this.getSelectedDepartmentIds()];
     this.currentTab = 1;
     this.firstLoad = true;
     if (data?.Project_Id) {

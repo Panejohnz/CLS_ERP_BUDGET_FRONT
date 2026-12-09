@@ -67,6 +67,7 @@ export class ProjectBudgetProposalComponent {
     Active: 1
   };
   selectedDepartmentId: any = null;
+  private selectedDepartmentFilterSnapshot: any = null;
   selectedPlanName: string | null = null;
   selectedProductName: string | null = null;
   selectedActivityName: string | null = null;
@@ -113,10 +114,10 @@ export class ProjectBudgetProposalComponent {
     return this.userSession?.permissionData?.VIEW_DATA == 3;
   }
 
-  private resetDepartmentSelection(): void {
+  private restoreDepartmentSelection(): void {
     this.selectedDepartmentId = this.isDepartmentLocked
       ? this.userSession?.permissionData?.Department_id ?? null
-      : null;
+      : this.selectedDepartmentFilterSnapshot;
   }
 
   ngOnInit(): void {
@@ -135,6 +136,7 @@ export class ProjectBudgetProposalComponent {
     } catch (error) {
 
     }
+    this.selectedDepartmentFilterSnapshot = this.selectedDepartmentId;
     this.sortService.pageSize = 20;
     this.budgetYearService.yearChanged$.subscribe(async year => {
       if (year) {
@@ -263,6 +265,7 @@ export class ProjectBudgetProposalComponent {
   }
 
   onDepartmentFilterChange() {
+    this.selectedDepartmentFilterSnapshot = this.selectedDepartmentId;
     this.selectedPlanName = null;
     this.selectedProductName = null;
     this.selectedActivityName = null;
@@ -329,6 +332,8 @@ export class ProjectBudgetProposalComponent {
       basicAlert('info', 'เลือกหน่วยงาน', '')
       return
     }
+
+    this.selectedDepartmentFilterSnapshot = this.selectedDepartmentId;
 
     this.model = null;
 
@@ -488,12 +493,12 @@ export class ProjectBudgetProposalComponent {
 
     this.modalRef.result.then(
       (result: any) => {
-        this.resetDepartmentSelection();
+        this.restoreDepartmentSelection();
         this.model = null;
         this.get_data()
       },
       (reason: any) => {
-        this.resetDepartmentSelection();
+        this.restoreDepartmentSelection();
         this.model = null;
         this.get_data()
       }

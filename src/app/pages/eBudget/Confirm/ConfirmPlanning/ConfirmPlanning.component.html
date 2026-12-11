@@ -10,8 +10,10 @@
                 <div class="row g-3 align-items-end mb-3">
                     <div class="col-lg-3">
                         <label class="form-label">หน่วยงาน</label>
-                        <ng-select [class.readonly-select]="isDepartmentLocked" [items]="departmentFilterOptions" bindLabel="name" bindValue="name"
-                            [(ngModel)]="selectedDepartmentName" [clearable]="!isDepartmentLocked" [disabled]="isDepartmentLocked" [searchable]="!isDepartmentLocked" appendTo="body" placeholder="-- เลือกหน่วยงาน --"
+                        <ng-select [class.readonly-select]="isDepartmentLocked" [items]="departmentFilterOptions"
+                            bindLabel="name" bindValue="name" [(ngModel)]="selectedDepartmentName"
+                            [clearable]="!isDepartmentLocked" [disabled]="isDepartmentLocked"
+                            [searchable]="!isDepartmentLocked" appendTo="body" placeholder="-- เลือกหน่วยงาน --"
                             (change)="onDepartmentFilterChange()">
                         </ng-select>
                     </div>
@@ -27,8 +29,8 @@
                     <div class="col-lg-3">
                         <label class="form-label">ผลผลิต(กิจกรรมหลัก)</label>
                         <ng-select [items]="productFilterOptions" bindLabel="name" bindValue="name"
-                            [(ngModel)]="selectedProductName" appendTo="body" placeholder="-- เลือกผลผลิต(กิจกรรมหลัก) --"
-                            (change)="onProductFilterChange()">
+                            [(ngModel)]="selectedProductName" appendTo="body"
+                            placeholder="-- เลือกผลผลิต(กิจกรรมหลัก) --" (change)="onProductFilterChange()">
                         </ng-select>
                     </div>
 
@@ -59,16 +61,16 @@
                         </div>
                     </div>
                 </div>
-               <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
 
-    <table class="table table-bordered align-middle text-center" style="table-layout: fixed;">
-        <!-- sticky header -->
-        <thead class="text-center text-white sticky-header" style="background-color: #556398;">
+                    <table class="table table-bordered align-middle text-center" style="table-layout: fixed;">
+                        <!-- sticky header -->
+                        <thead class="text-center text-white sticky-header" style="background-color: #556398;">
                             <tr class="text-center">
                                 <th style="width:5%">
                                     <input type="checkbox" (change)="toggleAll($event)">
                                 </th>
-                                 <th style="width:5%">ลำดับ</th>
+                                <th style="width:5%">ลำดับ</th>
                                 <th style="width:10%">หน่วยงาน</th>
                                 <th style="width:10%">แผนงาน</th>
                                 <th style="width:10%">ผลผลิต(กิจกรรมหลัก)</th>
@@ -77,18 +79,18 @@
                                 <th style="width:15%">โครงการ</th>
                                 <th style="width:10%">งบประมาณ</th>
                                 <th style="width:10%">สถานะ</th>
-                                                                                                        <th style="width:5%">รายละเอียด</th>
-                                        <th style="width:5%">ยกเลิกยืนยัน</th>
+                                <th style="width:5%">รายละเอียด</th>
+                                <th style="width:5%">ยกเลิกยืนยัน</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @for(data of pagedGriddata; track $index){
                             <tr>
-                                   <td class="text-center">
+                                <td class="text-center">
                                     <input type="checkbox" [(ngModel)]="data.selected">
                                 </td>
-                                       <td>{{pageStartIndex + $index}}</td>
+                                <td>{{pageStartIndex + $index}}</td>
                                 <td class="text-center">{{data.Department_Short_Name}}</td>
                                 <td class="text-center">
                                     <ngb-highlight [result]="data.Plan_Name"
@@ -105,12 +107,18 @@
                                         [term]="service.searchTerm">{{data.Activity_Name}}</ngb-highlight>
                                 </td>
                                 <td>{{data.Budget_Type}}</td>
-                                <td>{{data.Project_Name}}</td>
+                                <td>
+                                    @if(data.Project_Name){
+                                    {{data.Project_Name}}
+                                    }@else{
+                                    {{data.Expense_List}}
+                                    }
+                                </td>
 
                                 <td class="text-end">
                                     {{data.Total | number:'1.2-2'}}
                                 </td>
-                                 <td>
+                                <td>
                                     <span style="
             display:inline-block;
             padding:4px 8px;
@@ -131,18 +139,16 @@
                                     </button>
                                 </td>
 
- <td class="text-center">
-    <button
-        class="btn btn-sm btn-danger text-black"
-        (click)="CancelConfirm(data)"
-        [disabled]="data.Status_Id != 2"
-        [style.opacity]="data.Status_Id != 2 ? '0.5' : '1'">
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-danger text-black" (click)="CancelConfirm(data)"
+                                        [disabled]="data.Status_Id != 2"
+                                        [style.opacity]="data.Status_Id != 2 ? '0.5' : '1'">
 
-        ยกเลิกยืนยันข้อมูล
+                                        ยกเลิกยืนยันข้อมูล
 
-    </button>
-</td>
-                               
+                                    </button>
+                                </td>
+
                             </tr>
                             }
                         </tbody>
@@ -184,41 +190,41 @@
             <div class="card border-0">
                 <div class="card-body">
                     <ul class="nav nav-tabs mb-4">
-                            <li class="nav-item">
-                                <button class="nav-link" [class.active]="currentTab">
-                                    1. ข้อมูลทั่วไป
-                                </button>
-                            </li>
-                        </ul>
-                        <div class="readonly-project-detail">
-                            <app-tab-general [model]="project_planing"></app-tab-general>
-                        </div>
+                        <li class="nav-item">
+                            <button class="nav-link" [class.active]="currentTab">
+                                1. ข้อมูลทั่วไป
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="readonly-project-detail">
+                        <app-tab-general [model]="project_planing"></app-tab-general>
+                    </div>
 
-                        <br>
-                        <ul class="nav nav-tabs mb-4">
-                            <li class="nav-item">
-                                <button class="nav-link" [class.active]="currentTab === 2 || currentTab === 1"
-                                    (click)="goTab(2)">
-                                    2. ความเชื่อมโยงกับแผนระดับต่างๆ
-                                </button>
-                            </li>
+                    <br>
+                    <ul class="nav nav-tabs mb-4">
+                        <li class="nav-item">
+                            <button class="nav-link" [class.active]="currentTab === 2 || currentTab === 1"
+                                (click)="goTab(2)">
+                                2. ความเชื่อมโยงกับแผนระดับต่างๆ
+                            </button>
+                        </li>
 
-                            <li class="nav-item">
-                                <button class="nav-link" [class.active]="currentTab === 3" (click)="goTab(3)">
-                                    3. รายละเอียดโครงการ
-                                </button>
-                            </li>
-                            <li class="nav-item">
-                                <button class="nav-link" [class.active]="currentTab === 4" (click)="goTab(4)">
-                                    4. แนวทางในการดำเนินการ
-                                </button>
-                            </li>
-                            <li class="nav-item">
-                                <button class="nav-link" [class.active]="currentTab === 5" (click)="goTab(5)">
-                                    5. ผู้ประสานงาน
-                                </button>
-                            </li>
-                        </ul>
+                        <li class="nav-item">
+                            <button class="nav-link" [class.active]="currentTab === 3" (click)="goTab(3)">
+                                3. รายละเอียดโครงการ
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" [class.active]="currentTab === 4" (click)="goTab(4)">
+                                4. แนวทางในการดำเนินการ
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" [class.active]="currentTab === 5" (click)="goTab(5)">
+                                5. ผู้ประสานงาน
+                            </button>
+                        </li>
+                    </ul>
                     <div class="readonly-project-detail">
                         <app-tab-alignment [hidden]="!firstLoad && currentTab !== 2" [model]="project_planing">
                         </app-tab-alignment>
@@ -243,4 +249,5 @@
             </button>
         </div>
         <div style="height:10px"></div>
-    </ng-template></div>
+    </ng-template>
+</div>

@@ -2,17 +2,20 @@
     <div class="col-lg-12">
         <div class="card">
             <div class="card-header shared-page-header">
-                <h4 class="card-title mb-0 flex-grow-1 text-white">Sign Off โครงการสำหรับเลขาธิการสำนักงานคณะกรรมการป้องกันและปราบปรามการทุจริตในภาครัฐ (ป.ป.ท.)</h4>
+                <h4 class="card-title mb-0 flex-grow-1 text-white">Sign Off
+                    โครงการสำหรับเลขาธิการสำนักงานคณะกรรมการป้องกันและปราบปรามการทุจริตในภาครัฐ (ป.ป.ท.)</h4>
             </div>
 
             <div class="card-body">
                 <br />
-                                <div class="row g-3 align-items-end mb-3">
+                <div class="row g-3 align-items-end mb-3">
                     <div class="col-lg-3">
                         <label class="form-label">หน่วยงาน</label>
-                        <ng-select [class.readonly-select]="isDepartmentLocked" [items]="departmentFilterOptions" bindLabel="name" bindValue="name"
-                            [(ngModel)]="selectedDepartmentName" appendTo="body" placeholder="-- เลือกหน่วยงาน --"
-                            [clearable]="!isDepartmentLocked" [disabled]="isDepartmentLocked" [searchable]="!isDepartmentLocked" (change)="onDepartmentFilterChange()">
+                        <ng-select [class.readonly-select]="isDepartmentLocked" [items]="departmentFilterOptions"
+                            bindLabel="name" bindValue="name" [(ngModel)]="selectedDepartmentName" appendTo="body"
+                            placeholder="-- เลือกหน่วยงาน --" [clearable]="!isDepartmentLocked"
+                            [disabled]="isDepartmentLocked" [searchable]="!isDepartmentLocked"
+                            (change)="onDepartmentFilterChange()">
                         </ng-select>
                     </div>
 
@@ -27,8 +30,8 @@
                     <div class="col-lg-3">
                         <label class="form-label">ผลผลิต(กิจกรรมหลัก)</label>
                         <ng-select [items]="productFilterOptions" bindLabel="name" bindValue="name"
-                            [(ngModel)]="selectedProductName" appendTo="body" placeholder="-- เลือกผลผลิต(กิจกรรมหลัก) --"
-                            (change)="onProductFilterChange()">
+                            [(ngModel)]="selectedProductName" appendTo="body"
+                            placeholder="-- เลือกผลผลิต(กิจกรรมหลัก) --" (change)="onProductFilterChange()">
                         </ng-select>
                     </div>
 
@@ -48,19 +51,19 @@
                             </div>
 
                             <div>
-                        <button class="btn btn-danger me-2" type="button" (click)="CancelSelectedSignOff()">
-                            <i class="ri-close-circle-line me-1"></i> ยกเลิก Sign Off ที่เลือก
-                        </button>
+                                <button class="btn btn-danger me-2" type="button" (click)="CancelSelectedSignOff()">
+                                    <i class="ri-close-circle-line me-1"></i> ยกเลิก Sign Off ที่เลือก
+                                </button>
 
-                        <button class="btn btn-success text-black" (click)="SignOff()">
-                            Sign Off ข้อมูล
-                        </button>
-                    </div>
-
+                                <button class="btn btn-success text-black" (click)="SignOff()">
+                                    Sign Off ข้อมูล
+                                </button>
                             </div>
+
+                        </div>
                     </div>
                 </div>
-<div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
 
                     <table class="table table-bordered align-middle text-center" style="table-layout: fixed;">
                         <!-- sticky header -->
@@ -105,8 +108,13 @@
                                         [term]="service.searchTerm">{{data.Activity_Name}}</ngb-highlight>
                                 </td>
                                 <td>{{data.Budget_Type}}</td>
-                                <td>{{data.Project_Name}}</td>
-
+                                <td>
+                                    @if(data.Project_Name){
+                                    {{data.Project_Name}}
+                                    }@else{
+                                    {{data.Expense_List}}
+                                    }
+                                </td>
                                 <td class="text-end">
                                     {{data.Total | number:'1.2-2'}}
                                 </td>
@@ -123,17 +131,15 @@
                                         {{ data.Status_Name }}
                                     </span>
                                 </td>
-                              <td class="text-center">
-    <button
-        class="btn btn-sm btn-danger"
-        (click)="CancelSignOff(data.Project_Id)"
-        [disabled]="data.Status_Id == 6"
-        [style.opacity]="data.Status_Id == 6 ? '0.5' : '1'">
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-danger" (click)="CancelSignOff(data.Project_Id)"
+                                        [disabled]="data.Status_Id == 6"
+                                        [style.opacity]="data.Status_Id == 6 ? '0.5' : '1'">
 
-        ยกเลิก Sign Off
+                                        ยกเลิก Sign Off
 
-    </button>
-</td>
+                                    </button>
+                                </td>
 
 
                             </tr>

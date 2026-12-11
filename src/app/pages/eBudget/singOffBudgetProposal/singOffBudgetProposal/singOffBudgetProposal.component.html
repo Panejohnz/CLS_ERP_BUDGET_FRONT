@@ -7,12 +7,14 @@
 
             <div class="card-body">
                 <br />
-                                <div class="row g-3 align-items-end mb-3">
+                <div class="row g-3 align-items-end mb-3">
                     <div class="col-lg-3">
                         <label class="form-label">หน่วยงาน</label>
-                        <ng-select [class.readonly-select]="isDepartmentLocked" [items]="departmentFilterOptions" bindLabel="name" bindValue="name"
-                            [(ngModel)]="selectedDepartmentName" appendTo="body" placeholder="-- เลือกหน่วยงาน --"
-                            [clearable]="!isDepartmentLocked" [disabled]="isDepartmentLocked" [searchable]="!isDepartmentLocked" (change)="onDepartmentFilterChange()">
+                        <ng-select [class.readonly-select]="isDepartmentLocked" [items]="departmentFilterOptions"
+                            bindLabel="name" bindValue="name" [(ngModel)]="selectedDepartmentName" appendTo="body"
+                            placeholder="-- เลือกหน่วยงาน --" [clearable]="!isDepartmentLocked"
+                            [disabled]="isDepartmentLocked" [searchable]="!isDepartmentLocked"
+                            (change)="onDepartmentFilterChange()">
                         </ng-select>
                     </div>
 
@@ -27,8 +29,8 @@
                     <div class="col-lg-3">
                         <label class="form-label">ผลผลิต(กิจกรรมหลัก)</label>
                         <ng-select [items]="productFilterOptions" bindLabel="name" bindValue="name"
-                            [(ngModel)]="selectedProductName" appendTo="body" placeholder="-- เลือกผลผลิต(กิจกรรมหลัก) --"
-                            (change)="onProductFilterChange()">
+                            [(ngModel)]="selectedProductName" appendTo="body"
+                            placeholder="-- เลือกผลผลิต(กิจกรรมหลัก) --" (change)="onProductFilterChange()">
                         </ng-select>
                     </div>
 
@@ -48,28 +50,28 @@
                             </div>
 
                             <div>
-                        <button class="btn btn-danger me-2" type="button" (click)="CancelSelectedSignOff()">
-                            <i class="ri-close-circle-line me-1"></i> ยกเลิก Sign Off ที่เลือก
-                        </button>
+                                <button class="btn btn-danger me-2" type="button" (click)="CancelSelectedSignOff()">
+                                    <i class="ri-close-circle-line me-1"></i> ยกเลิก Sign Off ที่เลือก
+                                </button>
 
-                        <button class="btn btn-success text-black" (click)="SignOff()">
-                            Sign Off ข้อมูล
-                        </button>
-                    </div>
-
+                                <button class="btn btn-success text-black" (click)="SignOff()">
+                                    Sign Off ข้อมูล
+                                </button>
                             </div>
+
+                        </div>
                     </div>
                 </div>
-<div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
 
-    <table class="table table-bordered align-middle text-center" style="table-layout: fixed;">
-        <!-- sticky header -->
-        <thead class="text-center text-white sticky-header" style="background-color: #556398;">
+                    <table class="table table-bordered align-middle text-center" style="table-layout: fixed;">
+                        <!-- sticky header -->
+                        <thead class="text-center text-white sticky-header" style="background-color: #556398;">
                             <tr class="text-center">
                                 <th style="width:5%">
                                     <input type="checkbox" (change)="toggleAll($event)">
                                 </th>
-                                 <th style="width:5%">ลำดับ</th>
+                                <th style="width:5%">ลำดับ</th>
                                 <th style="width:10%">หน่วยงาน</th>
                                 <th style="width:10%">แผนงาน</th>
                                 <th style="width:10%">ผลผลิต(กิจกรรมหลัก)</th>
@@ -79,17 +81,17 @@
                                 <th style="width:10%">งบประมาณ</th>
                                 <th style="width:10%">สถานะ</th>
                                 <th style="width:5%">รายละเอียด</th>
-                                    <th style="width:5%">ยกเลิกยืนยัน</th>
+                                <th style="width:5%">ยกเลิกยืนยัน</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             @for(data of pagedGriddata; track $index){
                             <tr>
-                                  <td class="text-center">
+                                <td class="text-center">
                                     <input type="checkbox" [(ngModel)]="data.selected">
                                 </td>
-                                       <td>{{pageStartIndex + $index}}</td>
+                                <td>{{pageStartIndex + $index}}</td>
                                 <td class="text-center">{{data.Department_Short_Name}}</td>
                                 <td class="text-center">
                                     <ngb-highlight [result]="data.Plan_Name"
@@ -106,12 +108,18 @@
                                         [term]="service.searchTerm">{{data.Activity_Name}}</ngb-highlight>
                                 </td>
                                 <td>{{data.Budget_Type}}</td>
-                                <td>{{data.Project_Name}}</td>
+                                <td>
+                                    @if(data.Project_Name){
+                                    {{data.Project_Name}}
+                                    }@else{
+                                    {{data.Expense_List}}
+                                    }
+                                </td>
 
                                 <td class="text-end">
                                     {{data.Total | number:'1.2-2'}}
                                 </td>
-                                 <td>
+                                <td>
                                     <span style="
             display:inline-block;
             padding:4px 8px;
@@ -130,19 +138,17 @@
                                         <i class="ri-eye-line"></i>
                                     </button>
                                 </td>
-                               
- <td class="text-center">
-    <button
-        class="btn btn-sm btn-danger"
-        (click)="CancelSignoff(data.Request_Id)"
-        [disabled]="data.Status_Id != 3"
-        [style.opacity]="data.Status_Id != 3 ? '0.5' : '1'">
 
-        ยกเลิก Sign Off
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-danger" (click)="CancelSignoff(data.Request_Id)"
+                                        [disabled]="data.Status_Id != 3"
+                                        [style.opacity]="data.Status_Id != 3 ? '0.5' : '1'">
 
-    </button>
-</td>
-                               
+                                        ยกเลิก Sign Off
+
+                                    </button>
+                                </td>
+
                             </tr>
                             }
                         </tbody>
@@ -175,28 +181,55 @@
             </div>
         </div>
     </div><ng-template #fullDataModal let-modal>
-    <div class="modal-header shared-page-header p-3">
-        <h5 class="modal-title text-white">รายละเอียดคำของบประมาณ</h5>
-        <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
-    </div>
-    <div class="modal-body" *ngIf="model">
-        <div class="row g-3 mb-3">
-            <div class="col-md-4"><label class="form-label fw-semibold">หน่วยงาน</label><input class="form-control" readonly [value]="model.Budget_Request?.Department_Name || selectedDetailRow?.Department_Name || ''"></div>
-            <div class="col-md-4"><label class="form-label fw-semibold">แผนงาน</label><input class="form-control" readonly [value]="model.Budget_Request?.Plan_Name || selectedDetailRow?.Plan_Name || ''"></div>
-            <div class="col-md-4"><label class="form-label fw-semibold">ผลผลิต(กิจกรรมหลัก)</label><input class="form-control" readonly [value]="model.Budget_Request?.Product_Name || selectedDetailRow?.Product_Name || ''"></div>
-            <div class="col-md-4"><label class="form-label fw-semibold">กิจกรรมย่อย</label><input class="form-control" readonly [value]="model.Budget_Request?.Activity_Name || selectedDetailRow?.Activity_Name || ''"></div>
-            <div class="col-md-4"><label class="form-label fw-semibold">หมวดงบ</label><input class="form-control" readonly [value]="model.Budget_Request?.Budget_Type || selectedDetailRow?.Budget_Type || ''"></div>
-            <div class="col-md-4"><label class="form-label fw-semibold">รายการค่าใช้จ่าย</label><input class="form-control" readonly [value]="model.Budget_Request?.Expense_Name || model.Budget_Request?.Expense_List || selectedDetailRow?.Expense_Name || selectedDetailRow?.Expense_List || model.Budget_Request_Detail_Item?.[0]?.Expense_Name || ''"></div>
-            <div class="col-md-8"><label class="form-label fw-semibold">โครงการ</label><input class="form-control" readonly [value]="model.Budget_Request?.Project_Name || selectedDetailRow?.Project_Name || ''"></div>
-            <div class="col-md-4"><label class="form-label fw-semibold">งบประมาณ</label><input class="form-control text-end" readonly [value]="(model.Budget_Request?.Total || selectedDetailRow?.Total || 0) | number:'1.2-2'"></div>
+        <div class="modal-header shared-page-header p-3">
+            <h5 class="modal-title text-white">รายละเอียดคำของบประมาณ</h5>
+            <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
         </div>
-        <div class="table-responsive" *ngIf="model.Budget_Request_Detail_Item?.length">
-            <table class="table table-bordered align-middle">
-                <thead class="table-light"><tr><th>รายละเอียด</th><th class="text-end">จำนวนเงิน</th></tr></thead>
-                <tbody><tr *ngFor="let item of model.Budget_Request_Detail_Item"><td>{{ item.Expense_Detail || item.Expense_Name || '-' }}</td><td class="text-end">{{ (item.Total || item.Budget_Amount || 0) | number:'1.2-2' }}</td></tr></tbody>
-            </table>
+        <div class="modal-body" *ngIf="model">
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><label class="form-label fw-semibold">หน่วยงาน</label><input class="form-control"
+                        readonly
+                        [value]="model.Budget_Request?.Department_Name || selectedDetailRow?.Department_Name || ''">
+                </div>
+                <div class="col-md-4"><label class="form-label fw-semibold">แผนงาน</label><input class="form-control"
+                        readonly [value]="model.Budget_Request?.Plan_Name || selectedDetailRow?.Plan_Name || ''"></div>
+                <div class="col-md-4"><label class="form-label fw-semibold">ผลผลิต(กิจกรรมหลัก)</label><input
+                        class="form-control" readonly
+                        [value]="model.Budget_Request?.Product_Name || selectedDetailRow?.Product_Name || ''"></div>
+                <div class="col-md-4"><label class="form-label fw-semibold">กิจกรรมย่อย</label><input
+                        class="form-control" readonly
+                        [value]="model.Budget_Request?.Activity_Name || selectedDetailRow?.Activity_Name || ''"></div>
+                <div class="col-md-4"><label class="form-label fw-semibold">หมวดงบ</label><input class="form-control"
+                        readonly [value]="model.Budget_Request?.Budget_Type || selectedDetailRow?.Budget_Type || ''">
+                </div>
+                <div class="col-md-4"><label class="form-label fw-semibold">รายการค่าใช้จ่าย</label><input
+                        class="form-control" readonly
+                        [value]="model.Budget_Request?.Expense_Name || model.Budget_Request?.Expense_List || selectedDetailRow?.Expense_Name || selectedDetailRow?.Expense_List || model.Budget_Request_Detail_Item?.[0]?.Expense_Name || ''">
+                </div>
+                <div class="col-md-8"><label class="form-label fw-semibold">โครงการ</label><input class="form-control"
+                        readonly [value]="model.Budget_Request?.Project_Name || selectedDetailRow?.Project_Name || ''">
+                </div>
+                <div class="col-md-4"><label class="form-label fw-semibold">งบประมาณ</label><input
+                        class="form-control text-end" readonly
+                        [value]="(model.Budget_Request?.Total || selectedDetailRow?.Total || 0) | number:'1.2-2'"></div>
+            </div>
+            <div class="table-responsive" *ngIf="model.Budget_Request_Detail_Item?.length">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>รายละเอียด</th>
+                            <th class="text-end">จำนวนเงิน</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of model.Budget_Request_Detail_Item">
+                            <td>{{ item.Expense_Detail || item.Expense_Name || '-' }}</td>
+                            <td class="text-end">{{ (item.Total || item.Budget_Amount || 0) | number:'1.2-2' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
-    <div class="modal-footer"><button type="button" class="btn btn-light" (click)="modal.close()">ปิด</button></div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" (click)="modal.close()">ปิด</button></div>
     </ng-template>
 </div>

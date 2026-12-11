@@ -19,7 +19,7 @@ import { AuthenticationService } from '../../../../../core/services/auth.service
 })
 export class Report_R006Component implements OnInit {
   readonly reportTitle =
-    'รายงานสรุปภาพรวมแผนปฏิบัติการ จำแนกตามหน่วยงาน';
+    'รายงานสรุปภาพรวมแผนปฏิบัติการ จำแนกตามแผนงาน ผลผลิต กิจกรรม งบรายจ่าย';
 
   token: string = '';
 

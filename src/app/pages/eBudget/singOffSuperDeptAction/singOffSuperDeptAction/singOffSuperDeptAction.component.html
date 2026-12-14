@@ -29,8 +29,8 @@
                     <div class="col-lg-3">
                         <label class="form-label">ผลผลิต(กิจกรรมหลัก)</label>
                         <ng-select [items]="productFilterOptions" bindLabel="name" bindValue="name"
-                            [(ngModel)]="selectedProductName" appendTo="body" placeholder="-- เลือกผลผลิต(กิจกรรมหลัก) --"
-                            (change)="onProductFilterChange()">
+                            [(ngModel)]="selectedProductName" appendTo="body"
+                            placeholder="-- เลือกผลผลิต(กิจกรรมหลัก) --" (change)="onProductFilterChange()">
                         </ng-select>
                     </div>
 
@@ -110,7 +110,7 @@
                                         [term]="service.searchTerm">{{data.Activity_Name}}</ngb-highlight>
                                 </td>
                                 <td>{{data.Budget_Type}}</td>
-                                <td>
+                                <!-- <td>
                                     @if(data.Is_Adjust_List){
                                     {{data.Expense_List}}
                                     }@else if(data.Project_Name){
@@ -118,8 +118,14 @@
                                     }@else{
                                     {{data.Expense_List}}
                                     }
+                                </td> -->
+                                <td>
+                                    @if(data.Project_Name){
+                                    {{data.Project_Name}}
+                                    }@else{
+                                    {{data.Expense_List}}
+                                    }
                                 </td>
-
                                 <td class="text-end">
                                     {{data.Total | number:'1.2-2'}}
                                 </td>
@@ -192,11 +198,13 @@
                         [value]="model.Budget_Plan?.Department_Name || model.Project_Plan?.Department_Name || ''"></div>
                 <div class="col-md-4"><label class="form-label fw-semibold">แผนงาน</label><input class="form-control"
                         readonly [value]="model.Budget_Plan?.Plan_Name || model.Project_Plan?.Plan_Name || ''"></div>
-                <div class="col-md-4"><label class="form-label fw-semibold">ผลผลิต(กิจกรรมหลัก)</label><input class="form-control"
-                        readonly [value]="model.Budget_Plan?.Product_Name || model.Project_Plan?.Product_Name || ''">
+                <div class="col-md-4"><label class="form-label fw-semibold">ผลผลิต(กิจกรรมหลัก)</label><input
+                        class="form-control" readonly
+                        [value]="model.Budget_Plan?.Product_Name || model.Project_Plan?.Product_Name || ''">
                 </div>
-                <div class="col-md-4"><label class="form-label fw-semibold">กิจกรรมย่อย</label><input class="form-control"
-                        readonly [value]="model.Budget_Plan?.Activity_Name || model.Project_Plan?.Activity_Name || ''">
+                <div class="col-md-4"><label class="form-label fw-semibold">กิจกรรมย่อย</label><input
+                        class="form-control" readonly
+                        [value]="model.Budget_Plan?.Activity_Name || model.Project_Plan?.Activity_Name || ''">
                 </div>
                 <div class="col-md-4"><label class="form-label fw-semibold">รายการค่าใช้จ่าย</label><input
                         class="form-control" readonly [value]="model.Budget_Plan?.Expense_List || ''"></div>

@@ -524,32 +524,23 @@ export class ProjectTransferComponent
       Is_Source_Plan_Option: false
     }));
 
-    const alreadyTransferredSourcePlanIds = new Set<number>(
-      this.allPlans
-        .filter((plan: any) =>
-          Number(plan?.Department_Id) === Number(this.form.To_Department_Id) &&
-          Number(plan?.Is_Transfer || 0) === 1 &&
-          Number(plan?.FK_Budget_Plan_Main || 0) > 0
-        )
-        .map((plan: any) => Number(plan.FK_Budget_Plan_Main))
-    );
-
     const destinationExpenseIds = new Set<number>(
       destinationPlans
-        .map((plan: any) => Number(plan?.Fk_Expense_List || plan?.Fk_Expense_Id || 0))
+        .map((plan: any) => this.getExpenseId(plan))
         .filter((expenseId: number) => expenseId > 0)
     );
 
+    // Destination dropdown priority:
+    // 1. Keep every plan that already belongs to the destination department.
+    // 2. Add every source plan whose Expense_Id is not represented by the
+    //    destination. If it is represented, the destination plan wins.
+    // 3. Add the remaining Mas_Expense_List records below.
     const sourcePlans = this.allPlans.filter(
       (x: any) =>
         Number(x.Department_Id)
         ===
         Number(this.form.From_Department_Id) &&
-        !alreadyTransferredSourcePlanIds.has(Number(x.Plan_Id)) &&
-        // Projects may share an Expense_Id, but they are separate transfer
-        // targets.  Only suppress duplicate expense-list items.
-        (this.isProjectPlan(x) ||
-          !destinationExpenseIds.has(Number(x?.Fk_Expense_List || x?.Fk_Expense_Id || 0)))
+        !destinationExpenseIds.has(this.getExpenseId(x))
     ).map((plan: any) => ({
       ...plan,
       // This marker distinguishes a source option from a real destination
@@ -574,16 +565,16 @@ export class ProjectTransferComponent
     // represented by a plan/source option is intentionally not repeated.
     const existingExpenseIds = new Set<number>(
       existingPlans
-        .map((plan: any) => Number(plan?.Fk_Expense_List || plan?.Fk_Expense_Id || 0))
+        .map((plan: any) => this.getExpenseId(plan))
         .filter((expenseId: number) => expenseId > 0)
     );
     const masterExpenseOptions = this.expenseLists
       .filter((expense: any) => {
-        const expenseId = Number(expense?.Expense_Id || expense?.Fk_Expense_List || 0);
+        const expenseId = this.getExpenseId(expense);
         return expenseId > 0 && !existingExpenseIds.has(expenseId);
       })
       .map((expense: any) => {
-        const expenseId = Number(expense?.Expense_Id || expense?.Fk_Expense_List || 0);
+        const expenseId = this.getExpenseId(expense);
         return {
           ...expense,
           // A string key prevents a Master Expense_Id from colliding with a
@@ -654,7 +645,7 @@ export class ProjectTransferComponent
 
     console.log('[Transfer] source plan detail condition', {
       planId: plan?.Plan_Id,
-      expenseListId: plan?.Fk_Expense_List || plan?.Fk_Expense_Id,
+      expenseListId: this.getExpenseId(plan),
       isProjectPlan: this.isProjectPlan(plan),
       showFromPlanDetail: this.showFromPlanDetail
     });
@@ -679,6 +670,20 @@ export class ProjectTransferComponent
 
   private getPlanDisplayName(plan: any): string {
     return String(plan?.Project_Name || plan?.Expense_List || '').trim();
+  }
+
+  private getExpenseId(item: any): number {
+    const candidates = [
+      item?.Fk_Expense_List,
+      item?.FK_Expense_List,
+      item?.Fk_Expense_Id,
+      item?.FK_Expense_Id,
+      item?.Expense_Id,
+      item?.Expense_List_Id
+    ];
+
+    const value = candidates.find((candidate: any) => Number(candidate) > 0);
+    return Number(value || 0);
   }
 
   private appendDetailNamesToDuplicateSourcePlans(): void {
@@ -800,9 +805,9 @@ export class ProjectTransferComponent
   }
 
   private isAdjustExpenseList(plan: any): boolean {
-    const expenseId = Number(plan?.Fk_Expense_List || plan?.Fk_Expense_Id || 0);
+    const expenseId = this.getExpenseId(plan);
     const expense = this.expenseLists.find((item: any) =>
-      Number(item?.Expense_Id || item?.Fk_Expense_List || 0) === expenseId
+      this.getExpenseId(item) === expenseId
     );
     const value = expense?.Is_Adjust_List;
     return value === true || Number(value) === 1 || String(value).toLowerCase() === 'true';
@@ -812,9 +817,9 @@ export class ProjectTransferComponent
   // app-expense-asset-investment-form.  ใช้ Master เป็นตัวตัดสิน ไม่พึ่ง
   // ชื่อรายการ เพราะชื่ออาจซ้ำกันได้.
   private isInvestmentExpenseList(plan: any): boolean {
-    const expenseId = Number(plan?.Fk_Expense_List || plan?.Fk_Expense_Id || 0);
+    const expenseId = this.getExpenseId(plan);
     const expense = this.expenseLists.find((item: any) =>
-      Number(item?.Expense_Id || item?.Fk_Expense_List || 0) === expenseId
+      this.getExpenseId(item) === expenseId
     );
     const expenseTypeId = Number(
       expense?.Fk_Expense_Type_Id || expense?.Expense_Type_Id || expense?.Fk_Expense_Type || 0
@@ -917,7 +922,7 @@ export class ProjectTransferComponent
   private loadFromPlanDetails(plan: any): void {
     const planId = Number(plan?.Plan_Id || this.form?.From_Plan_Id || 0);
     const requestId = Number(plan?.FK_Request_Id || plan?.Request_Id || 0);
-    const expenseId = Number(plan?.Fk_Expense_List || plan?.Fk_Expense_Id || 0);
+    const expenseId = this.getExpenseId(plan);
 
     if (!planId && !requestId) {
       return;
@@ -984,7 +989,7 @@ export class ProjectTransferComponent
   private loadToPlanDetails(plan: any): void {
     const planId = Number(plan?.Plan_Id || this.form?.To_Plan_Id || 0);
     const requestId = Number(plan?.FK_Request_Id || plan?.Request_Id || 0);
-    const expenseId = Number(plan?.Fk_Expense_List || plan?.Fk_Expense_Id || 0);
+    const expenseId = this.getExpenseId(plan);
 
     // Asset-investment expenses use the same Master detail list as
     // app-expense-asset-investment-form, even if the target has no plan yet.
@@ -1240,7 +1245,7 @@ export class ProjectTransferComponent
 
     const toPlan = this.getSelectedToPlan();
     const toPlanDetail = this.getSelectedToPlanDetail();
-    const targetExpenseId = Number(toPlan?.Fk_Expense_List || toPlan?.Expense_Id || 0);
+    const targetExpenseId = this.getExpenseId(toPlan);
     const isAssetInvestmentExpense = [56, 57, 58, 59, 60, 61, 62, 63].includes(targetExpenseId);
     const requiresAssetDetail = isAssetInvestmentExpense &&
       this.toPlanDetails.length > 0;
@@ -1362,7 +1367,7 @@ export class ProjectTransferComponent
       // Retain the selected master Expense_Id when the target has no existing
       // Budget_Plan yet.  Existing transfer records continue using To_Plan_Id.
       To_Expense_Id:
-        Number(toPlan?.Fk_Expense_List || toPlan?.Expense_Id || 0),
+        this.getExpenseId(toPlan),
 
 
 

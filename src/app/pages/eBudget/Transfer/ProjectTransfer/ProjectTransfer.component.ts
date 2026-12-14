@@ -524,23 +524,23 @@ export class ProjectTransferComponent
       Is_Source_Plan_Option: false
     }));
 
-    const destinationExpenseIds = new Set<number>(
-      destinationPlans
-        .map((plan: any) => this.getExpenseId(plan))
-        .filter((expenseId: number) => expenseId > 0)
-    );
-
     // Destination dropdown priority:
     // 1. Keep every plan that already belongs to the destination department.
-    // 2. Add every source plan whose Expense_Id is not represented by the
-    //    destination. If it is represented, the destination plan wins.
+    // 2. If the departments differ, add every source plan as a transfer target
+    //    too. Plans with the same Expense_Id remain separate because the
+    //    source plan must be copied with its own details.
     // 3. Add the remaining Mas_Expense_List records below.
+    const isDifferentDepartment =
+      Number(this.form.From_Department_Id || 0) > 0 &&
+      Number(this.form.To_Department_Id || 0) > 0 &&
+      Number(this.form.From_Department_Id) !== Number(this.form.To_Department_Id);
+
     const sourcePlans = this.allPlans.filter(
       (x: any) =>
+        isDifferentDepartment &&
         Number(x.Department_Id)
         ===
-        Number(this.form.From_Department_Id) &&
-        !destinationExpenseIds.has(this.getExpenseId(x))
+        Number(this.form.From_Department_Id)
     ).map((plan: any) => ({
       ...plan,
       // This marker distinguishes a source option from a real destination
@@ -1151,7 +1151,8 @@ export class ProjectTransferComponent
       this.form.To_Plan_Detail_Other_Name = '';
     }
     this.toPlanDetails = [];
-    this.showToPlanDetail = !this.isProjectPlan(plan) && this.isInvestmentExpenseList(plan);
+    this.showToPlanDetail = !this.isProjectPlan(plan) &&
+      (this.isAdjustExpenseList(plan) || this.isInvestmentExpenseList(plan));
 
     if (this.showToPlanDetail) {
       this.loadToPlanDetails(plan);

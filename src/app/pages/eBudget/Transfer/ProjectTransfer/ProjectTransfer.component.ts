@@ -550,10 +550,23 @@ export class ProjectTransferComponent
     }));
 
     const planIds = new Set<number>();
+    const nonProjectExpenseIds = new Set<number>();
     const existingPlans = [...destinationPlans, ...sourcePlans].filter((plan: any) => {
       const planId = Number(plan?.Plan_Id || 0);
       if (!planId || planIds.has(planId)) {
         return false;
+      }
+
+      // A normal expense can exist as both a destination plan and a copied
+      // source plan. Keep the destination option (it is ordered first) and
+      // suppress later options for the same Expense_Id. Projects remain
+      // separate because different projects may share an expense category.
+      const expenseId = this.getExpenseId(plan);
+      if (!this.isProjectPlan(plan) && expenseId > 0) {
+        if (nonProjectExpenseIds.has(expenseId)) {
+          return false;
+        }
+        nonProjectExpenseIds.add(expenseId);
       }
 
       planIds.add(planId);
@@ -563,7 +576,7 @@ export class ProjectTransferComponent
 
     // Always offer every item from Mas_Expense_List.  An item that is already
     // represented by a plan/source option is intentionally not repeated.
-    const existingExpenseIds = new Set<number>(
+    const representedExpenseIds = new Set<number>(
       existingPlans
         .map((plan: any) => this.getExpenseId(plan))
         .filter((expenseId: number) => expenseId > 0)
@@ -571,7 +584,7 @@ export class ProjectTransferComponent
     const masterExpenseOptions = this.expenseLists
       .filter((expense: any) => {
         const expenseId = this.getExpenseId(expense);
-        return expenseId > 0 && !existingExpenseIds.has(expenseId);
+        return expenseId > 0 && !representedExpenseIds.has(expenseId);
       })
       .map((expense: any) => {
         const expenseId = this.getExpenseId(expense);
@@ -699,7 +712,8 @@ export class ProjectTransferComponent
       .filter((plan: any) =>
         countByName.get(this.getPlanDisplayName(plan))! > 1 &&
         !this.isProjectPlan(plan) &&
-        !plan?.Is_Master_Expense_Option
+        !plan?.Is_Master_Expense_Option &&
+        this.isAdjustExpenseList(plan)
       )
       .forEach((plan: any) => {
         const planId = Number(plan?.Plan_Id || 0);
@@ -728,7 +742,7 @@ export class ProjectTransferComponent
                 item?.Active !== false && Number(item?.Active ?? 1) !== 0
               )
               .map((item: any) => String(item?.Expense_Detail || '').trim())
-              .filter((name: string) => !!name)
+              .filter((name: string) => !!name && !this.isOtherDetailName(name))
             )];
 
             if (!detailNames.length) {
@@ -763,7 +777,8 @@ export class ProjectTransferComponent
       .filter((plan: any) =>
         countByName.get(this.getPlanDisplayName(plan))! > 1 &&
         !this.isProjectPlan(plan) &&
-        !plan?.Is_Master_Expense_Option
+        !plan?.Is_Master_Expense_Option &&
+        this.isAdjustExpenseList(plan)
       )
       .forEach((plan: any) => {
         const planId = Number(plan?.Plan_Id || 0);
@@ -784,7 +799,7 @@ export class ProjectTransferComponent
                 item?.Active !== false && Number(item?.Active ?? 1) !== 0
               )
               .map((item: any) => String(item?.Expense_Detail || '').trim())
-              .filter((name: string) => !!name)
+              .filter((name: string) => !!name && !this.isOtherDetailName(name))
             )];
 
             if (!detailNames.length) return;
@@ -811,6 +826,10 @@ export class ProjectTransferComponent
     );
     const value = expense?.Is_Adjust_List;
     return value === true || Number(value) === 1 || String(value).toLowerCase() === 'true';
+  }
+
+  private isOtherDetailName(name: string): boolean {
+    return /^อื่น\s*ๆ$/u.test(String(name || '').trim());
   }
 
   // รายการครุภัณฑ์/งบลงทุนต้องเลือก "รายการย่อย" ด้วย เช่นเดียวกับ

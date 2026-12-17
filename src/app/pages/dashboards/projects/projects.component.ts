@@ -245,7 +245,7 @@ export class ProjectsComponent implements OnInit {
     return this.projectReportExpenseIds.includes(this.getExpenseId(row));
   }
 
-  dashboardMetric(rows: any[], field: 'budget' | 'used' | 'withdraw' | 'remaining'): number {
+  dashboardMetric(rows: any[], field: 'budget' | 'transfer' | 'used' | 'withdraw' | 'remaining'): number {
     const source = rows || [];
     let cached = this.dashboardMetricCache.get(source);
     if (!cached) {
@@ -259,6 +259,11 @@ export class ProjectsComponent implements OnInit {
       );
     }
     return cached[field];
+  }
+
+  dashboardMetricPercent(rows: any[], field: 'used' | 'withdraw'): number {
+    const budget = this.dashboardMetric(rows, 'budget');
+    return budget > 0 ? (this.dashboardMetric(rows, field) * 100) / budget : 0;
   }
 
   chartNotes = {
@@ -1800,8 +1805,16 @@ private buildDepartmentBudgetModal(departmentId: any): void {
 
   const expenseMap = new Map<string, any>();
   source.forEach((row: any) => {
-    const name = row?.Expense_Name || row?.Expense_List || row?.Expense_Type_Name || 'ไม่ระบุชื่อค่าใช้จ่าย';
-    const key = String(row?.Expense_Id || row?.FK_Expense_Id || row?.Fk_Expense_Id || name);
+    const isAdjustExpenseItem = this.isAdjustExpenseItem(row);
+    const name = isAdjustExpenseItem
+      ? row?.Expense_List || row?.Expense_Name || row?.Expense_Type_Name || 'ไม่ระบุชื่อค่าใช้จ่าย'
+      : row?.Project_Name || row?.Expense_Name || row?.Expense_List || row?.Expense_Type_Name || 'ไม่ระบุชื่อค่าใช้จ่าย';
+    const projectKey = row?.Project_Id ?? row?.Fk_Project_Id ?? row?.Is_Project ??
+      row?.Budget_Plan_Id ?? row?.Fk_Budget_Plan_Id ?? name;
+    const expenseKey = this.getExpenseId(row) || name;
+    const key = isAdjustExpenseItem
+      ? `EXPENSE_${expenseKey}`
+      : `PROJECT_${projectKey}`;
     const item = expenseMap.get(key) || { name, budget: 0, transfer: 0, totalBudget: 0, used: 0, withdraw: 0 };
     item.budget += this.toDashboardNumber(row?.Total_Plan);
     item.transfer += this.toDashboardNumber(row?.Transfer_Amount);
@@ -1854,6 +1867,19 @@ private buildDepartmentBudgetModal(departmentId: any): void {
     this.departmentBudgetModal = modalData;
     this.departmentBudgetLoading = false;
   }, 250);
+}
+
+private isAdjustExpenseItem(row: any): boolean {
+  const adjustValue = row?.Is_Adjust_List ?? row?.is_adjust_list;
+  const isAdjustList = adjustValue === true ||
+    Number(adjustValue) === 1 ||
+    String(adjustValue).toLowerCase() === 'true';
+  const projectValue = row?.Is_Project ?? row?.is_project;
+  const hasProject = projectValue !== null &&
+    projectValue !== undefined &&
+    String(projectValue).trim() !== '';
+
+  return isAdjustList && !hasProject;
 }
 
 closeDepartmentBudgetModal(): void {

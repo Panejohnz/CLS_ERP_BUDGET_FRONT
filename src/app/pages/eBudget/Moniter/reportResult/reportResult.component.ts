@@ -76,24 +76,58 @@ export class ReportResultComponent
   selectedPlanWithdrawAmount = 0;
   selectedPlanTransferAmount = 0;
   private selectedPlanUsageByMonth: Record<string, { use: number; withdraw: number }> = {};
-  get totalPlanBudget(): number {
+  get totalBaseBudget(): number {
     return this.griddata.reduce(
-      (sum: number, item: any) =>
-        sum + Number(item.Total_Plan || 0),
+      (sum: number, item: any) => sum + this.toApiAmount(item?.Total_Plan),
       0
     );
+  }
+
+  get totalTransferBudget(): number {
+    return this.griddata.reduce(
+      (sum: number, item: any) => sum + this.toApiAmount(item?.Transfer_Amount),
+      0
+    );
+  }
+
+  get totalPlanBudget(): number {
+    return this.totalBaseBudget + this.totalTransferBudget;
   }
 
   get totalUsedBudget(): number {
     return this.griddata.reduce(
       (sum: number, item: any) =>
-        sum + Number(item.Used_Amount || 0),
+        sum + this.toApiAmount(item?.Used_Amount),
+      0
+    );
+  }
+
+  get totalWithdrawBudget(): number {
+    return this.griddata.reduce(
+      (sum: number, item: any) =>
+        sum + this.toApiAmount(item?.Withdraw_Amount),
       0
     );
   }
 
   get totalBalanceBudget(): number {
-    return this.totalPlanBudget - this.totalUsedBudget;
+    return this.totalPlanBudget - this.totalWithdrawBudget;
+  }
+
+  getPlanBudgetAmount(item: any): number {
+    return this.toApiAmount(item?.Total_Plan) + this.toApiAmount(item?.Transfer_Amount);
+  }
+
+  getBaseBudgetAmount(item: any): number {
+    return this.toApiAmount(item?.Total_Plan);
+  }
+
+  getTransferBudgetAmount(item: any): number {
+    return this.toApiAmount(item?.Transfer_Amount);
+  }
+
+  getRemainingWithdrawAmount(item: any): number {
+    return this.getPlanBudgetAmount(item) - this.toApiAmount(item?.Withdraw_Amount);
   }
 
   get currentUserIdentify(): string {
@@ -248,6 +282,7 @@ export class ReportResultComponent
       const planId = Number(row?.Plan_Id || 0);
       const departmentId = Number(row?.Department_Id || 0);
       row.Used_Amount = 0;
+      row.Withdraw_Amount = 0;
 
       if (!bgYear || !departmentId || !planId) {
         return;
@@ -258,15 +293,24 @@ export class ReportResultComponent
           next: (response: any) => {
             if (loadVersion !== this.usedAmountLoadVersion) return;
 
-            row.Used_Amount = (response?.List_Sum_Use_Amount_Budget_Plan_Api || [])
-              .reduce(
-                (total: number, item: any) => total + Number(item?.sum_use_amount || 0),
-                0
-              );
+            const responseRows = response?.List_Sum_Use_Amount_Budget_Plan_Api;
+            const usageRows = Array.isArray(responseRows)
+              ? responseRows
+              : (Array.isArray(responseRows?.Data) ? responseRows.Data : []);
+
+            row.Used_Amount = usageRows.reduce(
+              (total: number, item: any) => total + this.toApiAmount(item?.sum_use_amount),
+              0
+            );
+            row.Withdraw_Amount = usageRows.reduce(
+              (total: number, item: any) => total + this.toApiAmount(item?.sum_withdraw_amount),
+              0
+            );
           },
           error: () => {
             if (loadVersion === this.usedAmountLoadVersion) {
               row.Used_Amount = 0;
+              row.Withdraw_Amount = 0;
             }
           }
         });

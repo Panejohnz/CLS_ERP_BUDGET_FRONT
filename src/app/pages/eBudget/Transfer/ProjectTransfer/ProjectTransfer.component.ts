@@ -259,6 +259,8 @@ export class ProjectTransferComponent
     index: number
   ) {
 
+    const today = this.getTodayDate();
+
     this.isEdit = true;
 
     this.editIndex = index;
@@ -293,10 +295,10 @@ export class ProjectTransferComponent
       Plan_Id:
         Number(row.Plan_Id),
       Transfer_Date:
-        row.Transfer_Date,
+        today,
 
       Transfer_Doc_Date:
-        row.Transfer_Doc_Date
+        { ...today }
     };
     this.displayAmount =
       this.masterService.formatNumber(
@@ -1559,6 +1561,32 @@ export class ProjectTransferComponent
       );
 
   }
+
+  getTransferPlanDisplayName(row: any, side: 'from' | 'to'): string {
+    const isFrom = side === 'from';
+    const planName = String(
+      isFrom ? row?.From_Plan_Name : row?.To_Plan_Name
+    ).trim();
+    const detailName = String(
+      isFrom
+        ? row?.From_Plan_Detail_Name
+        : (row?.To_Plan_Detail_Other_Name || row?.To_Plan_Detail_Name)
+    ).trim();
+
+    if (!detailName || !planName) {
+      return planName || detailName;
+    }
+
+    // The SP may already return "expense (detail)". Do not append it twice.
+    const normalizedPlanName = planName.replace(/\s/g, '').toLowerCase();
+    const normalizedDetailName = detailName.replace(/\s/g, '').toLowerCase();
+    if (normalizedPlanName.includes(`(${normalizedDetailName})`)) {
+      return planName;
+    }
+
+    return `${planName} (${detailName})`;
+  }
+
   get filteredRows() {
 
     if (!this.keyword) {
@@ -1593,7 +1621,7 @@ export class ProjectTransferComponent
         ||
 
         String(
-          row.From_Plan_Name || ''
+          this.getTransferPlanDisplayName(row, 'from')
         ).toLowerCase().includes(keyword)
 
         ||
@@ -1605,7 +1633,7 @@ export class ProjectTransferComponent
         ||
 
         String(
-          row.To_Plan_Name || ''
+          this.getTransferPlanDisplayName(row, 'to')
         ).toLowerCase().includes(keyword)
 
         ||

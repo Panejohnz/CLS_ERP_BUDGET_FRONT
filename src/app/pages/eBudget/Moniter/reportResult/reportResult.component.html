@@ -454,7 +454,15 @@
                         </th>
 
                         <th style="width:10%">
-                            วางแผนงบประมาณ
+                            งบประมาณ
+                        </th>
+
+                        <th style="width:10%">
+                            โอนเปลี่ยนแปลง
+                        </th>
+
+                        <th style="width:10%">
+                            งบประมาณทั้งสิ้น
                         </th>
 
                         <th style="width:10%">
@@ -462,7 +470,11 @@
                         </th>
 
                         <th style="width:10%">
-                            คงเหลือ
+                            เบิกจ่าย
+                        </th>
+
+                        <th style="width:10%">
+                            คงเหลือเบิกจ่าย
                         </th>
 
                         <!-- <th style="width:10%">
@@ -528,7 +540,19 @@
 
                         <td class="text-end">
 
-                            {{((data.Total_Plan || 0) + (data.Transfer_Amount || 0)) | number:'1.2-2'}}
+                            {{ getBaseBudgetAmount(data) | number:'1.2-2' }}
+
+                        </td>
+
+                        <td class="text-end">
+
+                            {{ getTransferBudgetAmount(data) | number:'1.2-2' }}
+
+                        </td>
+
+                        <td class="text-end">
+
+                            {{ getPlanBudgetAmount(data) | number:'1.2-2' }}
 
                         </td>
 
@@ -540,14 +564,13 @@
 
                         <td class="text-end">
 
-                            {{
-                            (
-                            (data.Total_Plan || 0)
-                            -
-                            (data.Used_Amount || 0)
-                            )
-                            | number:'1.2-2'
-                            }}
+                            {{data.Withdraw_Amount || 0 | number:'1.2-2'}}
+
+                        </td>
+
+                        <td class="text-end">
+
+                            {{ getRemainingWithdrawAmount(data) | number:'1.2-2' }}
 
                         </td>
 
@@ -576,15 +599,24 @@
                     <tr style="font-weight: bold; background-color: #556398;">
                         <td colspan="7" class="text-end text-white">รวมทั้งหมด</td>
                         <td class="text-end text-white">
+                            {{ totalBaseBudget | number:'1.2-2' }}
+                        </td>
+                        <td class="text-end text-white">
+                            {{ totalTransferBudget | number:'1.2-2' }}
+                        </td>
+                        <td class="text-end text-white">
                             {{ totalPlanBudget | number:'1.2-2' }}
                         </td>
                         <td class="text-end text-white">
                             {{ totalUsedBudget | number:'1.2-2' }}
                         </td>
                         <td class="text-end text-white">
+                            {{ totalWithdrawBudget | number:'1.2-2' }}
+                        </td>
+                        <td class="text-end text-white">
                             {{ totalBalanceBudget | number:'1.2-2' }}
                         </td>
-                        <td></td>
+                        <td class="text-center text-white">-</td>
                     </tr>
                 </tfoot>
             </table>

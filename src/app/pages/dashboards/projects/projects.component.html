@@ -437,6 +437,23 @@
                             <td colspan="10" class="text-center text-muted py-5">ไม่พบข้อมูลโครงการ</td>
                         </tr>
                     </tbody>
+                    <tfoot *ngIf="filteredProjectDashboardRows.length">
+                        <tr>
+                            <th colspan="4" class="text-center">รวม</th>
+                            <th class="text-end">{{ dashboardMetric(filteredProjectDashboardRows, 'budget') | number:'1.2-2' }}</th>
+                            <th class="text-end">{{ dashboardMetric(filteredProjectDashboardRows, 'transfer') | number:'1.2-2' }}</th>
+                            <th class="text-end project-amount-cell">
+                                {{ dashboardMetric(filteredProjectDashboardRows, 'used') | number:'1.2-2' }}
+                                <small>({{ dashboardMetricPercent(filteredProjectDashboardRows, 'used') | number:'1.2-2' }}%)</small>
+                            </th>
+                            <th class="text-end project-amount-cell">
+                                {{ dashboardMetric(filteredProjectDashboardRows, 'withdraw') | number:'1.2-2' }}
+                                <small>({{ dashboardMetricPercent(filteredProjectDashboardRows, 'withdraw') | number:'1.2-2' }}%)</small>
+                            </th>
+                            <th class="text-end">{{ dashboardMetric(filteredProjectDashboardRows, 'remaining') | number:'1.2-2' }}</th>
+                            <th class="text-center">-</th>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
             <div class="dashboard-pagination" *ngIf="filteredProjectDashboardRows.length > projectPageSize">

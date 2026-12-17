@@ -1,77 +1,58 @@
-<div class="expense-table-responsive">
-    <table class="table table-bordered align-middle expense-table mb-0" style="table-layout: fixed;">
-        <thead class="text-center text-white expense-table-header">
-            <tr>
-                <th style="width:38%">รายการ</th>
-                <th style="width:12%">จำนวนคน</th>
-                <th style="width:12%">จำนวนครั้ง</th>
-                <th style="width:14%">อัตรา</th>
-                <th style="width:16%">รวม</th>
-                <th style="width:8%"></th>
-            </tr>
-        </thead>
+<div class="d-flex justify-content-end mb-2">
+    <button type="button" class="btn btn-primary" (click)="addProject()">
+        <i class="bx bx-plus text-black"></i><span class="text-black"> เพิ่มโครงการ</span>
+    </button>
+</div>
 
-        <tbody *ngFor="let section of sections">
-            <tr class="table-light fw-bold">
-                <td colspan="6" class="text-start">
+<div *ngFor="let project of projects; let p = index" class="card border mb-3">
+    <div class="card-header bg-light">
+        <div class="row g-2 align-items-center">
+            <div class="col-auto fw-bold">โครงการที่ {{ p + 1 }}</div>
+            <div class="col"><input class="form-control" [(ngModel)]="project.name"
+                    (ngModelChange)="updateDetailItems()" placeholder="ระบุชื่อโครงการ"></div>
+            <div class="col-auto fw-bold">รวม {{ getProjectTotal(project) | number:'1.2-2' }} บาท</div>
+            <div class="col-auto"><button type="button" class="btn btn-danger btn-sm" (click)="removeProject(p)"
+                    title="ลบโครงการ"><i class="bx bx-trash"></i></button></div>
+        </div>
+    </div>
+
+    <div class="expense-table-responsive">
+        <table class="table table-bordered align-middle expense-table mb-0" style="table-layout: fixed;">
+            <thead class="text-center text-white expense-table-header"><tr>
+                <th style="width:38%">รายการ</th><th style="width:12%">จำนวนคน</th>
+                <th style="width:12%">จำนวนครั้ง</th><th style="width:14%">อัตรา</th>
+                <th style="width:16%">รวม</th><th style="width:8%"></th>
+            </tr></thead>
+            <tbody *ngFor="let section of project.sections">
+                <tr class="table-light fw-bold"><td colspan="6" class="text-start">
                     {{ section.title }}
                     <button type="button" class="btn btn-sm btn-primary float-end" (click)="addItem(section)">
-                        <i class="bx bx-plus text-black"></i>
-                      <span class="text-black"> เพิ่มค่าใช้จ่าย</span>
+                        <i class="bx bx-plus text-black"></i><span class="text-black"> เพิ่มค่าใช้จ่าย</span>
                     </button>
-                </td>
-            </tr>
-
-            <tr *ngFor="let item of section.items">
-                <td>
-                    <select class="form-select" [(ngModel)]="item.type" (change)="updateRate(item)">
+                </td></tr>
+                <tr *ngFor="let item of section.items">
+                    <td><select class="form-select" [(ngModel)]="item.type" (change)="updateRate(section,item)">
                         <option value="" disabled>-- เลือกรายการ --</option>
-                        <option *ngFor="let option of section.options" [value]="option.Expense_Detial_Id">
-                            {{ getOptionText(option) }}
-                        </option>
-                    </select>
-                </td>
-
-                <td>
-                    <input type="text" mask="separator.2" thousandSeparator="," decimalMarker="." inputmode="decimal"
-                        class="form-control text-center" [(ngModel)]="item.qty" (ngModelChange)="calculate(item)">
-                </td>
-
-                <td>
-                    <input type="text" mask="separator.2" thousandSeparator="," decimalMarker="." inputmode="decimal"
-                        class="form-control text-center" [(ngModel)]="item.times" (ngModelChange)="calculate(item)">
-                </td>
-
-                <td class="text-end">
-                    {{ item.rate | number:'1.2-2' }}
-                </td>
-
-                <td class="fw-bold text-end">
-                    {{ item.total | number:'1.2-2' }}
-                </td>
-
-                <td class="text-center">
-                    <button type="button" class="btn btn-danger btn-sm" (click)="removeItem(section,item)">
-                        <i class="bx bx-trash"></i>
-                    </button>
-                </td>
-            </tr>
-
-            <tr class="table-light fw-bold">
-                <td colspan="4" class="text-end">รวม</td>
-                <td class="text-end text-black">
-                    {{ getSectionTotal(section) | number:'1.2-2' }}
-                </td>
-                <td></td>
-            </tr>
-        </tbody>
-
-        <tfoot>
-            <tr>
-                <td colspan="4" class="text-end">รวมทั้งสิ้น</td>
-                <td class="text-end">{{ grandTotal | number:'1.2-2' }}</td>
-                <td></td>
-            </tr>
-        </tfoot>
-    </table>
+                        <option *ngFor="let option of section.options" [value]="option.Expense_Detial_Id">{{ getOptionText(option) }}</option>
+                    </select></td>
+                    <td><input type="text" mask="separator.2" thousandSeparator="," decimalMarker="." inputmode="decimal"
+                        class="form-control text-center" [(ngModel)]="item.qty" (ngModelChange)="calculate(item)"></td>
+                    <td><input type="text" mask="separator.2" thousandSeparator="," decimalMarker="." inputmode="decimal"
+                        class="form-control text-center" [(ngModel)]="item.times" (ngModelChange)="calculate(item)"></td>
+                    <td class="text-end">{{ item.rate | number:'1.2-2' }}</td>
+                    <td class="fw-bold text-end">{{ item.total | number:'1.2-2' }}</td>
+                    <td class="text-center"><button type="button" class="btn btn-danger btn-sm"
+                        (click)="removeItem(section,item)"><i class="bx bx-trash"></i></button></td>
+                </tr>
+                <tr class="table-light fw-bold"><td colspan="4" class="text-end">รวม</td>
+                    <td class="text-end text-black">{{ getSectionTotal(section) | number:'1.2-2' }}</td><td></td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="4" class="text-end">รวมโครงการที่ {{ p + 1 }}</td>
+                <td class="text-end">{{ getProjectTotal(project) | number:'1.2-2' }}</td><td></td></tr></tfoot>
+        </table>
+    </div>
 </div>
+
+<table class="table table-bordered expense-table"><tfoot class="expense-table-header text-white"><tr>
+    <th class="text-end">รวมทั้งสิ้น</th><th style="width:24%" class="text-end">{{ grandTotal | number:'1.2-2' }} บาท</th>
+</tr></tfoot></table>

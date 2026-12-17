@@ -191,8 +191,13 @@ export class ExpenseForeignTravelComponent {
       .subscribe((responses: any[]) => {
         this.Mas_Expense_Detial_Rate_List =
           responses.reduce((list: any[], response: any) => {
-            const expenseRateList =
-              response?.List_Mas_Expense_Rate;
+            const expenseRateList = Array.isArray(response?.List_Mas_Expense_Rate)
+              ? response.List_Mas_Expense_Rate
+              : Array.isArray(response?.Mas_Expense_Rate)
+                ? response.Mas_Expense_Rate
+                : response?.Mas_Expense_Rate
+                  ? [response.Mas_Expense_Rate]
+                  : [];
 
             return Array.isArray(expenseRateList)
               ? list.concat(expenseRateList)
@@ -338,14 +343,11 @@ export class ExpenseForeignTravelComponent {
   private getRateForExpenseDetail(name: any): number {
     const detail = this.getExpenseDetailByName(name);
     const detailId = this.getExpenseDetailId(detail);
-    const detailRate = this.getRowRate(detail);
-
-    if (detailRate > 0) {
-      return detailRate;
-    }
-
-    const byId = this.Mas_Expense_Detial_Rate_List.find((row: any) =>
-      this.isSameId(this.getExpenseDetailId(row), detailId)
+    const byId = this.selectCurrentRate(
+      this.Mas_Expense_Detial_Rate_List.filter((row: any) =>
+        Number(row?.Active ?? 1) === 1 &&
+        this.isSameId(this.getExpenseDetailId(row), detailId)
+      )
     );
 
     if (byId) {
@@ -353,26 +355,38 @@ export class ExpenseForeignTravelComponent {
     }
 
     const text = this.normalizeText(name);
-    const byName = this.Mas_Expense_Detial_Rate_List.find((row: any) => {
+    const byName = this.selectCurrentRate(this.Mas_Expense_Detial_Rate_List.filter((row: any) => {
       const rateText = this.getRateRowText(row);
 
-      return rateText &&
+      return Number(row?.Active ?? 1) === 1 && rateText &&
         text &&
         (
           rateText.includes(text) ||
           text.includes(rateText)
         );
-    });
+    }));
 
     if (byName) {
       return this.getRowRate(byName);
     }
 
-    const detailIndex = this.Mas_Expense_Detial_List.findIndex((item: any) =>
-      this.isSameId(this.getExpenseDetailId(item), detailId)
-    );
+    return this.getRowRate(detail);
+  }
 
-    return this.getRowRate(this.Mas_Expense_Detial_Rate_List[detailIndex]);
+  private selectCurrentRate(rows: any[]): any {
+    if (!rows.length) return null;
+
+    const bgYear = Number(this.model?.BgYear || this.model?.bgYear || new Date().getFullYear() + 543);
+    const normalizedYear = bgYear < 2400 ? bgYear + 543 : bgYear;
+    const applicableRows = rows.filter((row: any) => {
+      const startYear = Number(row?.Start_Year || 0);
+      const endYear = Number(row?.End_Year || 0);
+      return (!startYear || normalizedYear >= startYear) && (!endYear || normalizedYear <= endYear);
+    });
+
+    return [...(applicableRows.length ? applicableRows : rows)].sort((a: any, b: any) =>
+      Number(b?.Expense_Rate_Id || b?.Rate_Id || 0) - Number(a?.Expense_Rate_Id || a?.Rate_Id || 0)
+    )[0];
   }
 
   private applyMasterRates() {

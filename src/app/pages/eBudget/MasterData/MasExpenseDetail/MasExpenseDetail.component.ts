@@ -6,6 +6,7 @@ import { GridJsService } from 'src/app/pages/tables/gridjs/gridjs.service';
 import { PaginationService } from 'src/app/core/services/pagination.service';
 import { BudgetYearService } from 'src/app/core/services/budget-year.service';
 import { MasterService } from 'src/app/core/services/Master.service';
+import { catchError, from, map, mergeMap, of } from 'rxjs';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -40,6 +41,9 @@ export class MasExpenseDetailComponent implements OnInit {
   tabSearchTerm = '';
   List_Mas_Business_Level: any[] = [];
   List_Mas_Expense_Lists: any[] = [];
+  private rateListVersion = 0;
+  private rateDisplayCache = new Map<number, any[]>();
+  private rateDisplayPending = new Set<number>();
 
   readonly businessLevelRequiredExpenseIds = [21, 67, 68, 39, 22, 19];
 
@@ -104,9 +108,13 @@ export class MasExpenseDetailComponent implements OnInit {
   }
 
   getRateManageData(): void {
+    const version = ++this.rateListVersion;
+    this.rateDisplayCache.clear();
+    this.rateDisplayPending.clear();
     this.serviceebud.GatewayGetData({
       FUNC_CODE: 'FUNC-Get_Mas_Expense_Detail_For_Rate_Manage'
     }).subscribe((response: any) => {
+      if (version !== this.rateListVersion) return;
       this.List_Mas_Business_Level = this.normalizeListIds(
         this.extractList(response?.List_Mas_Business_Level),
         ['Level_Id']
@@ -254,6 +262,59 @@ export class MasExpenseDetailComponent implements OnInit {
     );
     this.List_Mas_Expense_Rate_Manage = slice;
     this.ratePagination = { ...this.ratePagination, startIndex, endIndex, total };
+    this.loadVisibleRates(slice);
+  }
+
+  private loadVisibleRates(rows: any[]): void {
+    const version = this.rateListVersion;
+    const detailIds: number[] = [];
+
+    rows.forEach((row: any) => {
+      const detailId = Number(this.getExpenseDetialId(row));
+      if (!detailId) {
+        row.displayRates = [];
+        row.rateLoading = false;
+        return;
+      }
+      if (this.rateDisplayCache.has(detailId)) {
+        row.displayRates = this.rateDisplayCache.get(detailId);
+        row.rateLoading = false;
+        row.rateLoadError = false;
+      } else if (!this.rateDisplayPending.has(detailId)) {
+        this.rateDisplayPending.add(detailId);
+        row.rateLoading = true;
+        row.rateLoadError = false;
+        detailIds.push(detailId);
+      }
+    });
+
+    from(detailIds).pipe(
+      mergeMap(detailId => this.serviceebud.GatewayGetData({
+        FUNC_CODE: 'FUNC-Get_Mas_Mas_Expense_Rate',
+        Fk_Expense_Id: detailId
+      }).pipe(
+        map((response: any) => ({ detailId, response, error: response?.RESULT != null })),
+        catchError(() => of({ detailId, response: null, error: true }))
+      ), 5)
+    ).subscribe(({ detailId, response, error }) => {
+      if (version !== this.rateListVersion) return;
+      this.rateDisplayPending.delete(detailId);
+      const rates = error ? [] : this.normalizeExpenseRateList(response).filter(
+        (rate: any) => rate.Active == null || this.toBit(rate.Active) === 1
+      );
+      if (!error) this.rateDisplayCache.set(detailId, rates);
+      this.listMasExpenseRateManageAll
+        .filter((row: any) => Number(this.getExpenseDetialId(row)) === detailId)
+        .forEach((row: any) => {
+          row.displayRates = rates;
+          row.rateLoading = false;
+          row.rateLoadError = error;
+        });
+    });
+  }
+
+  isRateUnspecified(rate: any): boolean {
+    return this.toBit(rate?.Is_Rate_Null) === 1;
   }
 
   filterSearch(): void {

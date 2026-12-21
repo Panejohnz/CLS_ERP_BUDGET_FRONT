@@ -520,7 +520,7 @@
 
                 }
 
-                @else if(model.selectedExpenseTypeId == 35){
+                @else if([35,90].includes(model.selectedExpenseTypeId)){
                 <div class="px-custom">
                     <app-expense-equipment-repair [model]="model" [expenseItem]="expenseItem">
 
@@ -583,11 +583,11 @@
 
                 }
 
-                @else if([41,43,44,45,46,47,48].includes(model.selectedExpenseTypeId)) {
+                @else if([41,43,44,45,46,47,48,89].includes(model.selectedExpenseTypeId)) {
                 <div class="px-custom">
                     <app-expense-office-supplies-cost [model]="model" [expenseItem]="expenseItem">
 
-                    </app-expense-office-supplies-cost>
+                    </app-expense-office-supplies-cost>-
                 </div>
 
                 }

@@ -39,7 +39,10 @@
                         class="form-control text-center" [(ngModel)]="item.qty" (ngModelChange)="calculate(item)"></td>
                     <td><input type="text" mask="separator.2" thousandSeparator="," decimalMarker="." inputmode="decimal"
                         class="form-control text-center" [(ngModel)]="item.times" (ngModelChange)="calculate(item)"></td>
-                    <td class="text-end">{{ item.rate | number:'1.2-2' }}</td>
+                    <td><input type="text" mask="separator.2" thousandSeparator="," decimalMarker="."
+                        inputmode="decimal" class="form-control text-end" [(ngModel)]="item.rate"
+                        [readonly]="!item.isRateUnspecified" [class.bg-light]="!item.isRateUnspecified"
+                        (ngModelChange)="calculate(item)"></td>
                     <td class="fw-bold text-end">{{ item.total | number:'1.2-2' }}</td>
                     <td class="text-center"><button type="button" class="btn btn-danger btn-sm"
                         (click)="removeItem(section,item)"><i class="bx bx-trash"></i></button></td>

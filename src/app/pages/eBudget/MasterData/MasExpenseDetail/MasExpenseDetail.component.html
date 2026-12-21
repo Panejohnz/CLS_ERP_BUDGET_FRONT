@@ -53,8 +53,8 @@
               <th style="width:18%">หมวดค่าใช้จ่าย</th>
               <th style="width:15%">ชื่อระดับ</th>
               <th style="width:22%">ค่าใช้จ่าย</th>
-              <th style="width:12%">ค่าใช้จ่าย (ย่อ)</th>
               <th style="width:12%">รหัสค่าใช้จ่าย</th>
+              <th style="width:12%">อัตราค่าใช้จ่าย</th>
               <th style="width:8%">เรียงลำดับ</th>
               <!-- <th style="width:8%">กำหนดอัตรา</th> -->
               <th style="width:8%">แก้ไข</th>
@@ -68,8 +68,25 @@
               <td class="text-start">{{ row.Expense_Name || '-' }}</td>
               <td>{{ row.Child_Detial_Name || '-' }}</td>
               <td class="text-center">{{ row.Expense_Detial_Name || '-' }}</td>
-              <td>{{ row.Expense_Detial_Short_Name || '-' }}</td>
               <td>{{ row.Expense_Detial_Code || '-' }}</td>
+              <td class="text-end">
+                @if (row.rateLoading) {
+                <span class="text-muted">กำลังโหลด...</span>
+                } @else if (row.rateLoadError) {
+                <span class="text-danger">โหลดอัตราไม่สำเร็จ</span>
+                } @else if (row.displayRates?.length) {
+                @for (rate of row.displayRates; track $index) {
+                <div>
+                  @if (isRateUnspecified(rate)) { ไม่ระบุ } @else { {{ rate.Expense_Rate | number:'1.2-2' }} }
+                  @if (rate.Start_Year || rate.End_Year) {
+                  <small class="text-muted d-block">ปี {{ rate.Start_Year || '-' }} - {{ rate.End_Year || '-' }}</small>
+                  }
+                </div>
+                }
+                } @else {
+                <span class="text-muted">-</span>
+                }
+              </td>
               <td>{{ row.Order_Seq }}</td>
               <!-- <td>
                 <button type="button" class="btn btn-success btn-sm"
@@ -92,7 +109,7 @@
             }
             @if (List_Mas_Expense_Rate_Manage.length === 0) {
             <tr>
-              <td colspan="10" class="text-muted">ไม่พบข้อมูลค่าใช้จ่าย</td>
+              <td colspan="9" class="text-muted">ไม่พบข้อมูลค่าใช้จ่าย</td>
             </tr>
             }
           </tbody>

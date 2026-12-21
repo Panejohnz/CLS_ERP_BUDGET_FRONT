@@ -292,7 +292,7 @@
     }@else if(expenseItem.Expense_Id == 34){
     <app-expense-repair-construction [modal]="modal" [expenseItem]="expenseItem">
     </app-expense-repair-construction>
-    }@else if(expenseItem.Expense_Id == 35){
+    }@else if([35,90].includes(expenseItem.Expense_Id)){
     <app-expense-equipment-repair [modal]="modal" [expenseItem]="expenseItem">
     </app-expense-equipment-repair>
     }@else if(expenseItem.Expense_Id == 36){
@@ -313,7 +313,7 @@
     }@else if(expenseItem.Expense_Id == 42){
     <app-expense-fuel-lubricant [modal]="modal" [expenseItem]="expenseItem">
     </app-expense-fuel-lubricant>
-    } @else if([41,43,44,45,46,47,48].includes(expenseItem.Expense_Id)){
+    } @else if([41,43,44,45,46,47,48,89].includes(expenseItem.Expense_Id)){
     <app-expense-office-supplies-cost [modal]="modal" [expenseItem]="expenseItem">
     </app-expense-office-supplies-cost>
     } @else if([49,50,51,52,53].includes(expenseItem.Expense_Id)){

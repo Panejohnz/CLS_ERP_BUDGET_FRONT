@@ -1,9 +1,10 @@
 import { Component, Input } from '@angular/core';
+import { catchError, forkJoin, of } from 'rxjs';
 import { EbudgetService } from 'src/app/core/services/ebudget.service';
 
 declare const confirmAlert: any;
 
-interface ExpenseItem { requestItemId?: number; optionId?: number; name: string; type: string; qty: number; times: number; rate: number; total: number; }
+interface ExpenseItem { requestItemId?: number; optionId?: number; name: string; type: string; qty: number; times: number; rate: number; total: number; isRateUnspecified: boolean; }
 interface Section { title: string; options: any[]; items: ExpenseItem[]; }
 interface CommitteeProject { requestItemId: number; tempId: number; name: string; sections: Section[]; }
 
@@ -33,13 +34,40 @@ export class ExpenseCommitteeComponent {
       const details = response.List_Mas_Expense_Detial || response.Mas_Expense_Detial || response.Mas_Expense_Detial_Rate_List || [];
       const rates = response.List_Mas_Expense_Rate || response.Mas_Expense_Rate || response.Mas_Expense_Rate_List || [];
       this.Mas_Expense_Detial_Rate_List = Array.isArray(details) ? details : [];
-      this.Mas_Expense_Rate_List = Array.isArray(rates) ? rates : [];
-      this.buildSectionsFromMaster();
-      this.bindData();
-      if (!this.projects.length) this.addProject(false);
-      this.calculateGrand();
-      this.updateDetailItems();
+      this.loadLatestRates(Array.isArray(rates) ? rates : rates ? [rates] : []);
     });
+  }
+
+  private loadLatestRates(fallbackRates: any[]) {
+    const detailIds = Array.from(new Set(this.Mas_Expense_Detial_Rate_List
+      .map(row => Number(row?.Expense_Detial_Id || row?.Expense_Detail_Id || 0))
+      .filter(id => id > 0)));
+
+    if (!detailIds.length) {
+      this.finishLoading(fallbackRates);
+      return;
+    }
+
+    forkJoin(detailIds.map(detailId => this.serviceebud.GatewayGetData({
+      FUNC_CODE: 'FUNC-Get_Mas_Expense_Rate',
+      Fk_Expense_Id: detailId
+    }).pipe(catchError(() => of({ List_Mas_Expense_Rate: [] })))))
+      .subscribe((responses: any[]) => {
+        const latestRates = responses.flatMap(response => {
+          const rows = response?.List_Mas_Expense_Rate || response?.Mas_Expense_Rate || response?.Mas_Expense_Rate_List || [];
+          return Array.isArray(rows) ? rows : rows ? [rows] : [];
+        });
+        this.finishLoading(latestRates.length ? latestRates : fallbackRates);
+      });
+  }
+
+  private finishLoading(rates: any[]) {
+    this.Mas_Expense_Rate_List = rates;
+    this.buildSectionsFromMaster();
+    this.bindData();
+    if (!this.projects.length) this.addProject(false);
+    this.calculateGrand();
+    this.updateDetailItems();
   }
 
   private buildSectionsFromMaster() {
@@ -72,10 +100,18 @@ export class ExpenseCommitteeComponent {
 
   getOptionText(option: any): string { return this.getOptionLabel(option); }
 
-  private getRowRate(row: any): number {
+  private getRateConfig(row: any): { rate: number; isUnspecified: boolean } {
     const id = Number(row?.Expense_Detial_Id || row?.Expense_Detail_Id || row?.Fk_Expense_Detail_Id || 0);
-    const rate = this.Mas_Expense_Rate_List.find(x => Number(x?.Fk_Expense_Detail_Id || 0) === id && Number(x?.Active ?? 1) === 1);
-    return Number(rate?.Expense_Rate ?? row?.Plan_Rate ?? row?.Request_Rate ?? row?.Expense_Rate ?? row?.Rate ?? 0) || 0;
+    const rateRows = this.Mas_Expense_Rate_List
+      .filter(x => Number(x?.Fk_Expense_Detail_Id || x?.FK_Expense_Detail_Id || x?.Fk_Expense_Detial_Id || 0) === id &&
+        Number(x?.Active ?? 1) === 1)
+      .sort((a, b) => Number(b?.Expense_Rate_Id || b?.Rate_Id || 0) - Number(a?.Expense_Rate_Id || a?.Rate_Id || 0));
+    const rate = rateRows[0];
+    const isUnspecified = Number(rate?.Is_Rate_Null ?? row?.Is_Rate_Null ?? 0) === 1;
+    return {
+      rate: isUnspecified ? 0 : Number(rate?.Expense_Rate ?? row?.Plan_Rate ?? row?.Request_Rate ?? row?.Expense_Rate ?? row?.Rate ?? 0) || 0,
+      isUnspecified
+    };
   }
 
   bindData() {
@@ -112,10 +148,12 @@ export class ExpenseCommitteeComponent {
       const option = section.options.find(o => Number(o.Expense_Detial_Id || 0) === optionId) ||
         section.options.find(o => this.normalizeText(this.getOptionLabel(o)) === this.normalizeText(row.Position_Name || row.Other_Name));
       const selectedId = optionId || Number(option?.Expense_Detial_Id || 0);
-      const qty = Number(row.People || 0), times = Number(row.Times || 0), rate = Number(row.Rate || 0) || this.getRowRate(option);
+      const rateConfig = this.getRateConfig(option);
+      const qty = Number(row.People || 0), times = Number(row.Times || 0);
+      const rate = rateConfig.isUnspecified ? Number(row.Rate || 0) : rateConfig.rate;
       section.items.push({ requestItemId: row.Request_Item_Id || 0, optionId: selectedId,
         name: row.Position_Name || row.Other_Name || this.getOptionLabel(option), type: selectedId ? String(selectedId) : '',
-        qty, times, rate, total: Number(row.Total || 0) || qty * times * rate });
+        qty, times, rate, total: qty * times * rate, isRateUnspecified: rateConfig.isUnspecified });
     });
   }
 
@@ -132,7 +170,7 @@ export class ExpenseCommitteeComponent {
   }
 
   addItem(section: Section) {
-    section.items.push({ requestItemId: 0, optionId: 0, name: '', type: '', qty: 0, times: 0, rate: 0, total: 0 });
+    section.items.push({ requestItemId: 0, optionId: 0, name: '', type: '', qty: 0, times: 0, rate: 0, total: 0, isRateUnspecified: false });
     this.updateDetailItems();
   }
 
@@ -144,9 +182,11 @@ export class ExpenseCommitteeComponent {
 
   updateRate(section: Section, item: ExpenseItem) {
     const option = section.options.find(x => Number(x.Expense_Detial_Id || 0) === Number(item.type || 0));
+    const rateConfig = this.getRateConfig(option);
     item.optionId = Number(option?.Expense_Detial_Id || item.type || 0);
     item.name = this.getOptionLabel(option);
-    item.rate = this.getRowRate(option);
+    item.isRateUnspecified = rateConfig.isUnspecified;
+    item.rate = rateConfig.rate;
     this.calculate(item);
   }
 

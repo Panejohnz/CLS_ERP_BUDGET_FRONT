@@ -259,8 +259,6 @@ export class ProjectTransferComponent
     index: number
   ) {
 
-    const today = this.getTodayDate();
-
     this.isEdit = true;
 
     this.editIndex = index;
@@ -280,6 +278,8 @@ export class ProjectTransferComponent
 
       To_Plan_Id:
         Number(row.To_Plan_Id),
+      Original_To_Plan_Id:
+        Number(row.To_Plan_Id || 0),
       From_Plan_Detail_Item_Id:
         Number(row.From_Plan_Detail_Item_Id || row.From_Plan_Item_Id || 0) || null,
       From_Plan_Detail_Name:
@@ -290,15 +290,17 @@ export class ProjectTransferComponent
         row.To_Plan_Detail_Name || row.To_Plan_Item_Name || '',
       To_Expense_Detail_Id:
         Number(row.To_Expense_Detail_Id || row.Fk_To_Expense_Detail_Id || 0) || null,
+      To_Expense_Id:
+        Number(row.To_Expense_Id || row.Fk_To_Expense_Id || row.To_Fk_Expense_Id || 0) || null,
       To_Plan_Detail_Other_Name:
         row.To_Plan_Detail_Other_Name || row.To_Expense_Detail_Other_Name || '',
       Plan_Id:
         Number(row.Plan_Id),
       Transfer_Date:
-        today,
+        this.convertDateInput(row.Transfer_Date) || this.getTodayDate(),
 
       Transfer_Doc_Date:
-        { ...today }
+        this.convertDateInput(row.Transfer_Doc_Date) || this.getTodayDate()
     };
     this.displayAmount =
       this.masterService.formatNumber(
@@ -307,11 +309,7 @@ export class ProjectTransferComponent
 
     this.onChangeFromDepartment(true);
 
-    this.onChangeToDepartment(true);
-
     this.onChangeFromPlan(true);
-
-    this.onChangeToPlan(true);
 
     this.modalService.open(
       modal,
@@ -552,23 +550,10 @@ export class ProjectTransferComponent
     }));
 
     const planIds = new Set<number>();
-    const nonProjectExpenseIds = new Set<number>();
     const existingPlans = [...destinationPlans, ...sourcePlans].filter((plan: any) => {
       const planId = Number(plan?.Plan_Id || 0);
       if (!planId || planIds.has(planId)) {
         return false;
-      }
-
-      // A normal expense can exist as both a destination plan and a copied
-      // source plan. Keep the destination option (it is ordered first) and
-      // suppress later options for the same Expense_Id. Projects remain
-      // separate because different projects may share an expense category.
-      const expenseId = this.getExpenseId(plan);
-      if (!this.isProjectPlan(plan) && expenseId > 0) {
-        if (nonProjectExpenseIds.has(expenseId)) {
-          return false;
-        }
-        nonProjectExpenseIds.add(expenseId);
       }
 
       planIds.add(planId);
@@ -611,9 +596,65 @@ export class ProjectTransferComponent
     // after the form has already received To_Plan_Id.  Resolve it only after
     // the list is ready; otherwise getSelectedToPlan() returns undefined and
     // the destination sub-item selector never loads.
-    if (preservePlans && this.form?.To_Plan_Id) {
-      this.onChangeToPlan(true);
+    if (preservePlans) {
+      this.resolveSelectedToPlan();
+      if (this.form?.To_Plan_Id) {
+        this.onChangeToPlan(true);
+      }
     }
+  }
+
+  private resolveSelectedToPlan(): void {
+    const currentPlanId = String(this.form?.To_Plan_Id ?? '');
+    const currentPlan = this.toPlans.find((plan: any) =>
+      String(plan?.Plan_Id) === currentPlanId && currentPlanId !== '0'
+    );
+    if (currentPlan) return;
+
+    let expenseId = Number(this.form?.To_Expense_Id || 0);
+    const savedName = String(this.form?.To_Plan_Name || '').trim();
+
+    // Older GET procedures may not return To_Expense_Id. Resolve it from the
+    // saved destination name so master-expense transfers can still be edited.
+    if (!expenseId && savedName) {
+      const expense = this.expenseLists.find((item: any) =>
+        this.isSamePlanName(item?.Expense_List || item?.Expense_Name, savedName)
+      );
+      expenseId = this.getExpenseId(expense);
+    }
+
+    const sourcePlan = Number(this.form?.From_Department_Id || 0) !== Number(this.form?.To_Department_Id || 0)
+      ? this.toPlans.find((plan: any) =>
+        plan?.Is_Source_Plan_Option === true &&
+        Number(plan?.Plan_Id || 0) === Number(this.form?.From_Plan_Id || 0) &&
+        (!expenseId || this.getExpenseId(plan) === expenseId)
+      )
+      : null;
+    const byExpense = expenseId > 0
+      ? this.toPlans.find((plan: any) => this.getExpenseId(plan) === expenseId)
+      : null;
+    const byName = !byExpense && savedName
+      ? this.toPlans.find((plan: any) =>
+        this.isSamePlanName(this.getPlanDisplayName(plan), savedName)
+      )
+      : null;
+    const selectedPlan = sourcePlan || byExpense || byName;
+
+    if (selectedPlan) {
+      this.form.To_Plan_Id = selectedPlan.Plan_Id;
+      this.form.To_Expense_Id = this.getExpenseId(selectedPlan) || expenseId || null;
+    }
+  }
+
+  private normalizePlanName(value: any): string {
+    return String(value || '').trim().replace(/\s+/g, '').toLowerCase();
+  }
+
+  private isSamePlanName(left: any, right: any): boolean {
+    const leftName = this.normalizePlanName(left);
+    const rightName = this.normalizePlanName(right);
+    return !!leftName && !!rightName &&
+      (leftName === rightName || leftName.includes(rightName) || rightName.includes(leftName));
   }
 
   onChangeFromPlan(preserveDetail = false) {
@@ -1163,6 +1204,13 @@ export class ProjectTransferComponent
     const selectedDetailName = preserveDetail ? this.form.To_Plan_Detail_Name : '';
     const selectedExpenseDetailId = preserveDetail ? this.form.To_Expense_Detail_Id : null;
 
+    // During edit, master expenses have To_Plan_Id = 0 and must wait until
+    // onChangeToDepartment() rebuilds and resolves the destination options.
+    // Do not erase the saved name/detail while that asynchronous load runs.
+    if (!plan && preserveDetail) {
+      return;
+    }
+
     this.form.To_Plan_Name =
       plan?.Project_Name || plan?.Expense_List;
     this.form.To_Plan_Detail_Item_Id = selectedDetailId;
@@ -1384,7 +1432,10 @@ export class ProjectTransferComponent
         this.form.To_Department_Name || '',
 
       To_Plan_Id:
-        toPlan?.Is_Master_Expense_Option ? 0 : (this.form.To_Plan_Id || 0),
+        toPlan?.Is_Master_Expense_Option ||
+          (this.isEdit && toPlan?.Is_Source_Plan_Option === true && !Number(this.form.Original_To_Plan_Id || 0))
+          ? 0
+          : (this.form.To_Plan_Id || 0),
 
       // Retain the selected master Expense_Id when the target has no existing
       // Budget_Plan yet.  Existing transfer records continue using To_Plan_Id.
@@ -1754,6 +1805,10 @@ export class ProjectTransferComponent
       To_Department_Name: '',
 
       To_Plan_Id: null,
+
+      Original_To_Plan_Id: 0,
+
+      To_Expense_Id: null,
 
       To_Plan_Name: '',
 

@@ -179,7 +179,7 @@
 
                             <input type="text" mask="separator.2" thousandSeparator="," decimalMarker="." inputmode="decimal" placeholder="ระบุอัตราค่าใช้จ่าย"
                              class="form-control text-end" [(ngModel)]="item.rate"
-                                [readonly]="!isOtherExpenseDetail(item)" [class.bg-light]="!isOtherExpenseDetail(item)"
+                                [readonly]="!canEditRate(item)" [class.bg-light]="!canEditRate(item)"
                                 (ngModelChange)="calculate(i)">
 
                         </td>

@@ -340,8 +340,8 @@ export class ExpenseForeignTravelComponent {
     return country?.Country_Group_Name ?? country?.Country_Group ?? '';
   }
 
-  private getRateForExpenseDetail(name: any): number {
-    const detail = this.getExpenseDetailByName(name);
+  private getRateForExpenseDetail(name: any, selectedId?: any): number {
+    const detail = this.getExpenseDetailById(selectedId) ?? this.getExpenseDetailByName(name);
     const detailId = this.getExpenseDetailId(detail);
     const byId = this.selectCurrentRate(
       this.Mas_Expense_Detial_Rate_List.filter((row: any) =>
@@ -351,7 +351,7 @@ export class ExpenseForeignTravelComponent {
     );
 
     if (byId) {
-      return this.getRowRate(byId);
+      return Number(byId.Is_Rate_Null) === 1 ? 0 : this.getRowRate(byId);
     }
 
     const text = this.normalizeText(name);
@@ -367,10 +367,16 @@ export class ExpenseForeignTravelComponent {
     }));
 
     if (byName) {
-      return this.getRowRate(byName);
+      return Number(byName.Is_Rate_Null) === 1 ? 0 : this.getRowRate(byName);
     }
 
-    return this.getRowRate(detail);
+    return Number(detail?.Is_Rate_Null) === 1 ? 0 : this.getRowRate(detail);
+  }
+
+  canEditRate(item: any): boolean {
+    if (!item?.detailId && !item?.name) return false;
+    return this.isOtherExpenseDetail(item) ||
+      this.getRateForExpenseDetail(item.name, item.detailId) <= 0;
   }
 
   private selectCurrentRate(rows: any[]): any {
@@ -393,7 +399,7 @@ export class ExpenseForeignTravelComponent {
     this.items.forEach((item: any, index: number) => {
       if (this.isOtherExpenseDetail(item)) return;
 
-      const rate = this.getRateForExpenseDetail(item.name);
+      const rate = this.getRateForExpenseDetail(item.name, item.detailId);
 
       if (rate > 0) {
         item.rate = rate;
@@ -642,7 +648,8 @@ export class ExpenseForeignTravelComponent {
       return;
     }
 
-    item.rate = detail ? this.getRateForExpenseDetail(item.name) : 0;
+    const rate = detail ? this.getRateForExpenseDetail(item.name, item.detailId) : 0;
+    item.rate = rate > 0 ? rate : '';
 
     this.calculate(index);
   }

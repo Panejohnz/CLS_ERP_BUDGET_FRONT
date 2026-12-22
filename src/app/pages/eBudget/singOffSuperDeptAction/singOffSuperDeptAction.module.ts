@@ -20,6 +20,7 @@ import lottie from 'lottie-web';
 import { SharedModule } from '../../../shared/shared.module';
 import { EmonitorMasterRoutingModule } from './singOffSuperDeptAction-roution.module';
 import { SingOffSuperDeptActionComponent } from './singOffSuperDeptAction/singOffSuperDeptAction.component';
+import { PlanManagementFormModule } from '../PlanManagement/plan-management-form.module';
 
 
 const DEFAULT_DROPZONE_CONFIG: DropzoneConfigInterface = {
@@ -53,6 +54,7 @@ const DEFAULT_DROPZONE_CONFIG: DropzoneConfigInterface = {
         AutocompleteLibModule,
         NgbAccordionModule,
         SharedModule,
+        PlanManagementFormModule,
         EmonitorMasterRoutingModule
     ],
     providers: [

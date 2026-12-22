@@ -1142,6 +1142,8 @@ export class AddPlanManagementComponent
 
   @Input() modalRef: any;
 
+  @Input() readOnly = false;
+
   planningTab = 1;
   guidelineAddActivityRequest = 0;
 
@@ -1172,6 +1174,7 @@ export class AddPlanManagementComponent
   ) { }
 
   get isSaveLocked(): boolean {
+    if (this.readOnly) return true;
     const statusId = this.model?.Budget_Plan?.Status_Id ??
       this.model?.Budget_Plan?.STATUS_ID ??
       this.model?.Status_Id ??
@@ -2216,6 +2219,7 @@ export class AddPlanManagementComponent
   }
 
   save() {
+    if (this.readOnly) return;
     const planId = Number(this.model?.Budget_Plan?.Plan_Id || 0);
     if (planId <= 0) {
       this.latestAllocationForSave = null;

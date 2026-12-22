@@ -20,6 +20,7 @@ import lottie from 'lottie-web';
 import { SharedModule } from '../../../shared/shared.module';
 import { EmonitorMasterRoutingModule } from './singOffAction-rountion.module';
 import { SingOffActionComponent } from './singOffAction/singOffAcion.component';
+import { PlanManagementFormModule } from '../PlanManagement/plan-management-form.module';
 
 const DEFAULT_DROPZONE_CONFIG: DropzoneConfigInterface = {
     url: 'https://httpbin.org/post',
@@ -52,6 +53,7 @@ const DEFAULT_DROPZONE_CONFIG: DropzoneConfigInterface = {
         AutocompleteLibModule,
         NgbAccordionModule,
         SharedModule,
+        PlanManagementFormModule,
         EmonitorMasterRoutingModule
     ],
     providers: [

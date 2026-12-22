@@ -1806,9 +1806,10 @@ private buildDepartmentBudgetModal(departmentId: any): void {
   const expenseMap = new Map<string, any>();
   source.forEach((row: any) => {
     const isAdjustExpenseItem = this.isAdjustExpenseItem(row);
-    const name = isAdjustExpenseItem
+    const rawName = isAdjustExpenseItem
       ? row?.Expense_List || row?.Expense_Name || row?.Expense_Type_Name || 'ไม่ระบุชื่อค่าใช้จ่าย'
       : row?.Project_Name || row?.Expense_Name || row?.Expense_List || row?.Expense_Type_Name || 'ไม่ระบุชื่อค่าใช้จ่าย';
+    const name = this.formatDepartmentExpenseName(rawName);
     const projectKey = row?.Project_Id ?? row?.Fk_Project_Id ?? row?.Is_Project ??
       row?.Budget_Plan_Id ?? row?.Fk_Budget_Plan_Id ?? name;
     const expenseKey = this.getExpenseId(row) || name;
@@ -1867,6 +1868,19 @@ private buildDepartmentBudgetModal(departmentId: any): void {
     this.departmentBudgetModal = modalData;
     this.departmentBudgetLoading = false;
   }, 250);
+}
+
+private formatDepartmentExpenseName(value: any): string {
+  const name = String(value ?? '').trim();
+  if (!name.includes('ก่อสร้าง')) return name;
+
+  return name
+    .replace(/\(\s*CONSTRUCTION[_\s]+FLAG\s*(?:,\s*[^()]*)?\)/gi, '')
+    .replace(/(?:,\s*)?\bYEAR_\d+\b\s*,?/gi, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([,)])/g, '$1')
+    .trim();
 }
 
 private isAdjustExpenseItem(row: any): boolean {

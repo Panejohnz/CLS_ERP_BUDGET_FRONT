@@ -10,7 +10,7 @@
 
     </div>
 
-    <div class="modal-body">
+    <div class="modal-body" [planManagementReadOnly]="readOnly">
 
         <div class="row mb-3">
 
@@ -102,7 +102,7 @@
                     เป้าหมาย
                 </span>
 
-                <button class="btn btn-primary btn-sm ms-2" (click)="openTargetModal(targetModal)">
+                <button class="btn btn-primary btn-sm ms-2 plan-view-action" (click)="openTargetModal(targetModal)">
 
                     กำหนดเป้าหมาย
 
@@ -136,7 +136,7 @@
             </div>
 
             <!-- BODY -->
-            <div class="modal-body bg-light-subtle">
+            <div class="modal-body bg-light-subtle" [planManagementReadOnly]="readOnly">
 
                 <!-- ACTION -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -429,7 +429,7 @@
 
                 </button>
 
-                <button class="btn btn-success text-black" [disabled]="isSaveLocked" (click)="saveTarget(modal)">
+                <button *ngIf="!readOnly" class="btn btn-success text-black" [disabled]="isSaveLocked" (click)="saveTarget(modal)">
 
                     บันทึก
 
@@ -628,7 +628,7 @@
 
     <div class="modal-footer d-flex justify-content-between align-items-center">
 
-        <button *ngIf="isProjectPlanningExpenseType(model?.selectedExpenseTypeId) && planningTab === 4"
+        <button *ngIf="!readOnly && isProjectPlanningExpenseType(model?.selectedExpenseTypeId) && planningTab === 4"
             class="btn btn-primary" (click)="requestAddGuidelineActivity()">
             + เพิ่มกิจกรรมย่อย
         </button>
@@ -645,7 +645,7 @@
 
         </button>
 
-        <button class="btn btn-success text-black" [disabled]="isSaveLocked" (click)="save()">
+        <button *ngIf="!readOnly" class="btn btn-success text-black" [disabled]="isSaveLocked" (click)="save()">
 
             บันทึก
 

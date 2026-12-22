@@ -8,6 +8,7 @@ import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { FormGroup, FormBuilder, FormArray, FormControl, FormControlName, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { createPlanManagementViewModel } from '../../PlanManagement/plan-management-view-model';
 import { GridJsService } from '../../../tables/gridjs/gridjs.service';
 import { PaginationService } from 'src/app/core/services/pagination.service';
 import { GridJsModel } from '../../../tables/gridjs/gridjs.model';
@@ -414,14 +415,10 @@ export class SingOffActionComponent {
       Plan_Id: data.Plan_Id,
       ...(data?.FK_Project_Plan_Id && { Project_Id: data.FK_Project_Plan_Id })
     }).subscribe((res: any) => {
-      this.model = {
-        Budget_Plan: res?.Budget_Plan || data,
-        Project_Plan: res?.Project_Plan || {},
-        Budget_Plan_Detail_Items: res?.Budget_Plan_Detail_Items || []
-      };
+      this.model = createPlanManagementViewModel(res, data);
       this.modalRef = this.modalService.open(modal, {
         backdrop: 'static',
-        windowClass: 'modal-95'
+        windowClass: 'full-screen-modal'
       });
     });
   }

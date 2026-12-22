@@ -20,10 +20,8 @@ import lottie from 'lottie-web';
 import { SharedModule } from '../../../shared/shared.module';
 import { EmonitorMasterRoutingModule } from './PlanManagement-roution.module';
 import { PlanManagementComponent } from './PlanManagement/PlanManagement.component';
-import { AddPlanManagementComponent } from './PlanManagement/AddPlanManagement/AddPlanManagement.component';
 import { ExamineComponent } from './examine/examine.component';
-import { ProjectPlanningComponent } from './Planing/projectPlanning/projectPlanning.component';
-import { ProjectBudgetProposalAddPersonnelComponent } from './PlanManagement/AddPlanManagement/BudgetProposalAdd/BudgetProposalAddPersonnel.component';
+import { PlanManagementFormModule } from './plan-management-form.module';
 import { ProjectAllocationByDepartmentModule } from '../Allocation/ProjectAllocationByDepartment/ProjectAllocationByDepartment.module';
 
 const DEFAULT_DROPZONE_CONFIG: DropzoneConfigInterface = {
@@ -35,10 +33,7 @@ const DEFAULT_DROPZONE_CONFIG: DropzoneConfigInterface = {
 @NgModule({
     declarations: [
         PlanManagementComponent,
-        AddPlanManagementComponent,
         ExamineComponent,
-        ProjectPlanningComponent,
-        ProjectBudgetProposalAddPersonnelComponent
     ],
     imports: [
         CommonModule,
@@ -61,6 +56,7 @@ const DEFAULT_DROPZONE_CONFIG: DropzoneConfigInterface = {
         AutocompleteLibModule,
         NgbAccordionModule,
         SharedModule,
+        PlanManagementFormModule,
         ProjectAllocationByDepartmentModule,
         EmonitorMasterRoutingModule
     ],

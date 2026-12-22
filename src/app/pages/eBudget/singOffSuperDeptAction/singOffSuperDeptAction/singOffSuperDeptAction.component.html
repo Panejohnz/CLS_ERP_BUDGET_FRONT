@@ -187,53 +187,7 @@
             </div>
         </div>
     </div><ng-template #fullDataModal let-modal>
-        <div class="modal-header shared-page-header p-3">
-            <h5 class="modal-title text-white">รายละเอียดแผนปฏิบัติการ</h5><button type="button" class="btn-close"
-                (click)="modal.dismiss()"></button>
-        </div>
-        <div class="modal-body" *ngIf="model">
-            <div class="row g-3 mb-3">
-                <div class="col-md-4"><label class="form-label fw-semibold">หน่วยงาน</label><input class="form-control"
-                        readonly
-                        [value]="model.Budget_Plan?.Department_Name || model.Project_Plan?.Department_Name || ''"></div>
-                <div class="col-md-4"><label class="form-label fw-semibold">แผนงาน</label><input class="form-control"
-                        readonly [value]="model.Budget_Plan?.Plan_Name || model.Project_Plan?.Plan_Name || ''"></div>
-                <div class="col-md-4"><label class="form-label fw-semibold">ผลผลิต(กิจกรรมหลัก)</label><input
-                        class="form-control" readonly
-                        [value]="model.Budget_Plan?.Product_Name || model.Project_Plan?.Product_Name || ''">
-                </div>
-                <div class="col-md-4"><label class="form-label fw-semibold">กิจกรรมย่อย</label><input
-                        class="form-control" readonly
-                        [value]="model.Budget_Plan?.Activity_Name || model.Project_Plan?.Activity_Name || ''">
-                </div>
-                <div class="col-md-4"><label class="form-label fw-semibold">รายการค่าใช้จ่าย</label><input
-                        class="form-control" readonly [value]="model.Budget_Plan?.Expense_List || ''"></div>
-                <div class="col-md-4"><label class="form-label fw-semibold">โครงการ</label><input class="form-control"
-                        readonly [value]="model.Budget_Plan?.Project_Name || model.Project_Plan?.Project_Name || ''">
-                </div>
-                <div class="col-md-4"><label class="form-label fw-semibold">งบประมาณ</label><input
-                        class="form-control text-end" readonly
-                        [value]="(model.Budget_Plan?.Update_Amount || model.Budget_Plan?.Total || 0) | number:'1.2-2'">
-                </div>
-            </div>
-            <div class="table-responsive" *ngIf="model.Budget_Plan_Detail_Items?.length">
-                <table class="table table-bordered align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>รายการย่อย</th>
-                            <th class="text-end">จำนวนเงิน</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let item of model.Budget_Plan_Detail_Items">
-                            <td>{{ item.Expense_Detail || item.Expense_Name || '-' }}</td>
-                            <td class="text-end">{{ (item.Update_Amount ?? item.Adjust1 ?? item.Total ?? 0) |
-                                number:'1.2-2' }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div class="modal-footer"><button class="btn btn-secondary" (click)="modal.dismiss()">ปิด</button></div>
+        <app-add-plan-management [model]="model" [modalRef]="modalRef" [readOnly]="true">
+        </app-add-plan-management>
     </ng-template>
 </div>

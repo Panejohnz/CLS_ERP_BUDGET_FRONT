@@ -6,7 +6,7 @@ import { GridJsService } from 'src/app/pages/tables/gridjs/gridjs.service';
 import { PaginationService } from 'src/app/core/services/pagination.service';
 import { BudgetYearService } from 'src/app/core/services/budget-year.service';
 import { MasterService } from 'src/app/core/services/Master.service';
-import { catchError, from, map, mergeMap, of } from 'rxjs';
+import { catchError, forkJoin, from, map, mergeMap, of } from 'rxjs';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -111,23 +111,56 @@ export class MasExpenseDetailComponent implements OnInit {
     const version = ++this.rateListVersion;
     this.rateDisplayCache.clear();
     this.rateDisplayPending.clear();
-    this.serviceebud.GatewayGetData({
-      FUNC_CODE: 'FUNC-Get_Mas_Expense_Detail_For_Rate_Manage'
-    }).subscribe((response: any) => {
+    forkJoin({
+      response: this.serviceebud.GatewayGetData({
+        FUNC_CODE: 'FUNC-Get_Mas_Expense_Detail_For_Rate_Manage'
+      }),
+      masterResponse: this.serviceebud.GatewayGetData({
+        FUNC_CODE: 'FUNC-GET_Mas_Expense_List',
+        Mas_Expense_List: { Fk_Expense_Type_Id: 0 }
+      }).pipe(catchError(() => of(null)))
+    }).subscribe(({ response, masterResponse }: any) => {
       if (version !== this.rateListVersion) return;
       this.List_Mas_Business_Level = this.normalizeListIds(
         this.extractList(response?.List_Mas_Business_Level),
         ['Level_Id']
       );
-      this.List_Mas_Expense_Lists = this.normalizeListIds(
-        this.extractList(response?.Mas_Expense_Lists),
-        ['Expense_Id']
+      const expenseLists = new Map<any, any>();
+      [
+        ...this.extractList(response?.Mas_Expense_Lists),
+        ...this.extractList(masterResponse?.Mas_Expense_Lists)
+      ].forEach((row: any) => {
+        const expenseId = this.normalizeSelectId(row?.Expense_Id);
+        const active = row?.Active;
+        if (expenseId == null || Number(expenseId) === 0 ||
+            active === false || active === 0 || active === '0') return;
+        const existing = expenseLists.get(expenseId) || {};
+        expenseLists.set(expenseId, {
+          ...existing,
+          ...row,
+          Expense_Id: expenseId,
+          Expense_Name: row?.Expense_Name || row?.Expense_List || existing.Expense_Name || ''
+        });
+      });
+      this.List_Mas_Expense_Lists = Array.from(expenseLists.values())
+        .filter((expense: any) => String(expense?.FormName ?? '').trim() === '1');
+      const eligibleExpenseIds = new Set(
+        this.List_Mas_Expense_Lists.map((expense) => this.normalizeSelectId(expense.Expense_Id))
       );
       this.listMasExpenseRateManageAll = this.normalizeListIds(
         this.extractList(response?.List_Mas_Expense_Detial ?? response?.List_Mas_Expense_Detail),
         ['Expense_Detial_Id', 'Fk_Expense_Id', 'Buslness_Level']
-      );
+      ).filter((row) => eligibleExpenseIds.has(this.normalizeSelectId(row.Fk_Expense_Id)));
       this.rateExpenseTabs = this.buildRateExpenseTabs(this.listMasExpenseRateManageAll);
+      const expenseIdsWithDetail = new Set(
+        this.listMasExpenseRateManageAll.map((row) => this.normalizeSelectId(row.Fk_Expense_Id))
+      );
+      console.log('[MasExpenseDetail] Expense_Id ที่ยังไม่มี detail:',
+        this.List_Mas_Expense_Lists
+          .map((expense) => this.normalizeSelectId(expense.Expense_Id))
+          .filter((expenseId) => expenseId != null && !expenseIdsWithDetail.has(expenseId))
+          .join(', ')
+      );
       if (!this.rateExpenseTabs.some((tab) => tab.Fk_Expense_Id === this.selectedRateExpenseId)) {
         this.selectedRateExpenseId = this.rateExpenseTabs[0]?.Fk_Expense_Id ?? null;
       }
@@ -189,6 +222,15 @@ export class MasExpenseDetailComponent implements OnInit {
         tabs.set(expenseId, {
           Fk_Expense_Id: expenseId,
           Expense_Name: row.Expense_Name || this.getExpenseListName(expenseId) || '-'
+        });
+      }
+    });
+    this.List_Mas_Expense_Lists.forEach((expense) => {
+      const expenseId = this.normalizeSelectId(expense.Expense_Id);
+      if (expenseId != null && !tabs.has(expenseId)) {
+        tabs.set(expenseId, {
+          Fk_Expense_Id: expenseId,
+          Expense_Name: expense.Expense_Name || expense.Expense_List || '-'
         });
       }
     });
@@ -287,7 +329,6 @@ export class MasExpenseDetailComponent implements OnInit {
         detailIds.push(detailId);
       }
     });
-
     from(detailIds).pipe(
       mergeMap(detailId => this.serviceebud.GatewayGetData({
         FUNC_CODE: 'FUNC-Get_Mas_Mas_Expense_Rate',
@@ -417,8 +458,8 @@ export class MasExpenseDetailComponent implements OnInit {
     this.selectedExpenseDetailRow = null;
     this.Mas_Expense_Detial = {
       Expense_Detial_Id: 0,
-      Fk_Expense_Id: null,
-      Expense_Name: '',
+      Fk_Expense_Id: this.selectedRateExpenseId,
+      Expense_Name: this.getExpenseListName(this.selectedRateExpenseId),
       Buslness_Level: null,
       Child_Detial_Name: '',
       Expense_Detial_Name: '',

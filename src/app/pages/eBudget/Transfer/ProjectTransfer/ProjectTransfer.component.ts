@@ -107,6 +107,7 @@ export class ProjectTransferComponent
   showFromPlanDetail = false;
   showToPlanDetail = false;
   currentYear: any;
+  private dataLoadVersion = 0;
   readonly pageSize = 30;
   pagination = { page: 1 };
 
@@ -136,6 +137,7 @@ export class ProjectTransferComponent
 
         if (year) {
 
+          year = Number(year);
           if (year < 2500) {
 
             year = year + 543;
@@ -154,19 +156,27 @@ export class ProjectTransferComponent
 
   getData() {
 
+    const requestVersion = ++this.dataLoadVersion;
+    const requestedYear = Number(this.currentYear);
+    this.rows = [];
+    this.allPlans = [];
+    this.pagination.page = 1;
+
     let model = {
 
       FUNC_CODE:
         'FUNC-GET_Budget_Plan_Transfer',
 
       BgYear:
-        this.currentYear
+        requestedYear
 
     };
 
     this.servicebud
       .GatewayGetData(model)
       .subscribe((response: any) => {
+
+        if (requestVersion !== this.dataLoadVersion) return;
 
         this.rows = (
 
@@ -175,7 +185,8 @@ export class ProjectTransferComponent
 
           []
 
-        ).map((item: any) => {
+        ).filter((item: any) => Number(item?.BgYear) === requestedYear)
+        .map((item: any) => {
 
           return {
 
@@ -183,12 +194,12 @@ export class ProjectTransferComponent
 
             Transfer_Date:
               this.convertDateInput(
-                item.Transfer_Date
+                item.Transfer_Date, item.Transfer_Date_Display
               ),
 
             Transfer_Doc_Date:
               this.convertDateInput(
-                item.Transfer_Doc_Date
+                item.Transfer_Doc_Date, item.Transfer_Doc_Date_Display
               )
 
           };
@@ -297,10 +308,10 @@ export class ProjectTransferComponent
       Plan_Id:
         Number(row.Plan_Id),
       Transfer_Date:
-        this.convertDateInput(row.Transfer_Date) || this.getTodayDate(),
+        this.convertDateInput(row.Transfer_Date, row.Transfer_Date_Display),
 
       Transfer_Doc_Date:
-        this.convertDateInput(row.Transfer_Doc_Date) || this.getTodayDate()
+        this.convertDateInput(row.Transfer_Doc_Date, row.Transfer_Doc_Date_Display)
     };
     this.displayAmount =
       this.masterService.formatNumber(
@@ -363,71 +374,61 @@ export class ProjectTransferComponent
 
   }
 
-  convertDateInput(date: any): NgbDateStruct | null {
-
+  convertDateInput(date: any, displayDate?: string): NgbDateStruct | null {
+    const display = this.parseThaiDisplayDate(displayDate);
+    if (display) return display;
     if (!date) return null;
 
     if (date?.year && date?.month && date?.day) {
-      return {
-        ...date,
-        year: this.toChristianYear(Number(date.year))
-      };
+      return this.validDate(Number(date.year), Number(date.month), Number(date.day));
     }
 
-    if (date instanceof Date) {
-      return {
-        day: date.getDate(),
-        month: date.getMonth() + 1,
-        year: date.getFullYear()
-      };
+    if (date instanceof Date && !Number.isNaN(date.getTime())) {
+      return this.validDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
     }
 
-    // yyyy-mm-dd
-    if (
-      typeof date === 'string' &&
-      date.includes('-')
-    ) {
+    if (typeof date !== 'string') return null;
+    const text = date.trim();
+    const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]|$)/.exec(text);
+    if (iso) return this.validDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
 
-      const parts = date.split('T')[0].split('-');
-
-      return {
-
-        year: this.toChristianYear(Number(parts[0])),
-        month: Number(parts[1]),
-        day: Number(parts[2])
-
-      };
-
+    const numeric = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s|$)/.exec(text);
+    if (numeric) {
+      const first = Number(numeric[1]);
+      const second = Number(numeric[2]);
+      const year = Number(numeric[3]);
+      // With no formatted date, use the existing day/month convention;
+      // a second number above 12 unambiguously identifies month/day input.
+      return second > 12 && first <= 12
+        ? this.validDate(year, first, second)
+        : this.validDate(year, second, first);
     }
 
-    // dd/mm/yyyy
-    if (
-      typeof date === 'string' &&
-      date.includes('/')
-    ) {
+    return this.parseThaiDisplayDate(text);
+  }
 
-      const splitDate =
-        date.split(' ')[0];
+  private parseThaiDisplayDate(value: any): NgbDateStruct | null {
+    const text = String(value || '').trim();
+    const match = /^(\d{1,2})\s+([^\d]+?)\s+(\d{4})/.exec(text);
+    if (!match) return null;
+    const months = [
+      ['มกราคม', 'ม.ค.'], ['กุมภาพันธ์', 'ก.พ.'], ['มีนาคม', 'มี.ค.'],
+      ['เมษายน', 'เม.ย.'], ['พฤษภาคม', 'พ.ค.'], ['มิถุนายน', 'มิ.ย.'],
+      ['กรกฎาคม', 'ก.ค.'], ['สิงหาคม', 'ส.ค.'], ['กันยายน', 'ก.ย.'],
+      ['ตุลาคม', 'ต.ค.'], ['พฤศจิกายน', 'พ.ย.'], ['ธันวาคม', 'ธ.ค.']
+    ];
+    const monthName = match[2].trim().replace(/\s/g, '');
+    const monthIndex = months.findIndex(names => names.includes(monthName));
+    return monthIndex < 0 ? null : this.validDate(Number(match[3]), monthIndex + 1, Number(match[1]));
+  }
 
-      const parts =
-        splitDate.split('/');
-
-      if (parts.length === 3) {
-
-        return {
-
-          day: Number(parts[0]),
-          month: Number(parts[1]),
-          year: this.toChristianYear(Number(parts[2]))
-
-        };
-
-      }
-
-    }
-
-    return null;
-
+  private validDate(year: number, month: number, day: number): NgbDateStruct | null {
+    const christianYear = this.toChristianYear(year);
+    const value = new Date(christianYear, month - 1, day);
+    return christianYear > 0 && value.getFullYear() === christianYear &&
+      value.getMonth() === month - 1 && value.getDate() === day
+      ? { year: christianYear, month, day }
+      : null;
   }
 
   private toChristianYear(year: number): number {

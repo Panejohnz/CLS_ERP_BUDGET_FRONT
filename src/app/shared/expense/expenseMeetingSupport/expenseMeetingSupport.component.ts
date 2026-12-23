@@ -22,6 +22,47 @@ export class ExpenseMeetingSupportComponent {
 
   grandTotal = 0;
 
+  private readonly roleDefinitions = [
+    { name: 'ประธาน', personType: 'คนใน' },
+    { name: 'ประธาน', personType: 'คนนอก' },
+    { name: 'คณะกรรมการ', personType: 'คนใน' },
+    { name: 'คณะกรรมการ', personType: 'คนนอก' },
+    { name: 'คณะอนุกรรมการ', personType: 'คนใน' },
+    { name: 'คณะอนุกรรมการ', personType: 'คนนอก' }
+  ];
+
+  private getRoleName(positionName: any): string {
+    const name = String(positionName || '');
+    if (name.includes('ประธาน')) return 'ประธาน';
+    if (name.includes('เลขานุการ')) return 'คณะอนุกรรมการ';
+    if (name.includes('คณะกรรมการ/คณะอนุกรรมการ')) return 'คณะกรรมการ';
+    if (name.includes('คณะอนุกรรมการ')) return 'คณะอนุกรรมการ';
+    return 'คณะกรรมการ';
+  }
+
+  private getPersonType(row: any): string {
+    const value = String(row?.Position_Type_Name || row?.Position_Name || '');
+    return value.includes('คนนอก') ? 'คนนอก' : 'คนใน';
+  }
+
+  private createRoles(groupRows: any[] = []): any[] {
+    return this.roleDefinitions.map(definition => {
+      const row = groupRows.find((candidate: any) =>
+        this.getRoleName(candidate.Position_Name) === definition.name &&
+        this.getPersonType(candidate) === definition.personType
+      );
+      return {
+        requestItemId: row?.Request_Item_Id || 0,
+        name: definition.name,
+        personType: definition.personType,
+        qty: row?.People || 0,
+        day: row?.Day || 0,
+        rate: row?.Rate || 0,
+        total: row?.Total || 0
+      };
+    });
+  }
+
   ngOnInit() {
 
     if (!this.model) return;
@@ -84,97 +125,16 @@ export class ExpenseMeetingSupportComponent {
             x.Fk_Request_Detail_Id == groupId
         );
 
-      const chairman =
-        groupRows.find(
-          (x: any) =>
-            x.Position_Name == 'ประธาน'
-        );
-
-      const committee =
-        groupRows.find(
-          (x: any) =>
-            x.Position_Name ==
-            'คณะกรรมการ/คณะอนุกรรมการ'
-        );
-
-      const secretary =
-        groupRows.find(
-          (x: any) =>
-            x.Position_Name ==
-            'เลขานุการและผู้ช่วยเลขานุการ'
-        );
-
       const item = {
 
         pairId: groupId,
 
         committeeName:
-          chairman?.Other_Name || '',
+          groupRows[0]?.Other_Name || '',
 
         total: 0,
 
-        roles: [
-
-          {
-            requestItemId:
-              chairman?.Request_Item_Id || 0,
-
-            name: 'ประธาน',
-
-            qty:
-              chairman?.People || 0,
-
-            day:
-              chairman?.Day || 0,
-
-            rate:
-              chairman?.Rate || 0,
-
-            total:
-              chairman?.Total || 0
-          },
-
-          {
-            requestItemId:
-              committee?.Request_Item_Id || 0,
-
-            name:
-              'คณะกรรมการ/คณะอนุกรรมการ',
-
-            qty:
-              committee?.People || 0,
-
-            day:
-              committee?.Day || 0,
-
-            rate:
-              committee?.Rate || 0,
-
-            total:
-              committee?.Total || 0
-          },
-
-          {
-            requestItemId:
-              secretary?.Request_Item_Id || 0,
-
-            name:
-              'เลขานุการและผู้ช่วยเลขานุการ',
-
-            qty:
-              secretary?.People || 0,
-
-            day:
-              secretary?.Day || 0,
-
-            rate:
-              secretary?.Rate || 0,
-
-            total:
-              secretary?.Total || 0
-          }
-
-        ]
+        roles: this.createRoles(groupRows)
 
       };
 
@@ -211,36 +171,7 @@ export class ExpenseMeetingSupportComponent {
 
       committeeName: '',
 
-      roles: [
-
-        {
-          requestItemId: 0,
-          name: 'ประธาน',
-          qty: 0,
-          day: 0,
-          rate: 0,
-          total: 0
-        },
-
-        {
-          requestItemId: 0,
-          name: 'คณะกรรมการ/คณะอนุกรรมการ',
-          qty: 0,
-          day: 0,
-          rate: 0,
-          total: 0
-        },
-
-        {
-          requestItemId: 0,
-          name: 'เลขานุการและผู้ช่วยเลขานุการ',
-          qty: 0,
-          day: 0,
-          rate: 0,
-          total: 0
-        }
-
-      ],
+      roles: this.createRoles(),
 
       total: 0
 
@@ -350,7 +281,9 @@ export class ExpenseMeetingSupportComponent {
             'ค่าเบี้ยประชุม',
 
           Position_Name:
-            role.name,
+            `${role.name} (${role.personType})`,
+          Position_Type_Name:
+            role.personType,
 
           People:
             role.qty,
@@ -385,4 +318,5 @@ export class ExpenseMeetingSupportComponent {
     this.calculate(index);
 
   }
+
 }

@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, firstValueFrom, forkJoin, of } from 'rxjs';
 import { EbudgetService } from 'src/app/core/services/ebudget.service';
 
 declare const confirmAlert: any;
@@ -164,6 +164,18 @@ export class ExpenseCommitteeComponent {
 
   async removeProject(index: number) {
     if (!await confirmAlert('info', 'ต้องการลบโครงการนี้ ?', '')) return;
+    const project = this.projects[index];
+    const ids = project.sections.flatMap(section => section.items.map(item => item.requestItemId || 0))
+      .filter(id => id > 0);
+    if (project.requestItemId > 0) ids.push(project.requestItemId);
+    try {
+      for (const id of ids) {
+        await firstValueFrom(this.serviceebud.DeleteBudgetRequestDetailItem(id));
+      }
+    } catch {
+      basicAlert('error', 'ลบรายการไม่สำเร็จ กรุณาลองใหม่', '');
+      return;
+    }
     this.projects.splice(index, 1);
     if (!this.projects.length) this.addProject(false);
     this.updateDetailItems();
@@ -176,6 +188,14 @@ export class ExpenseCommitteeComponent {
 
   async removeItem(section: Section, item: ExpenseItem) {
     if (!await confirmAlert('info', 'ต้องการลบข้อมูล ?', '')) return;
+    if (item.requestItemId) {
+      try {
+        await firstValueFrom(this.serviceebud.DeleteBudgetRequestDetailItem(item.requestItemId));
+      } catch {
+        basicAlert('error', 'ลบรายการไม่สำเร็จ กรุณาลองใหม่', '');
+        return;
+      }
+    }
     section.items = section.items.filter(x => x !== item);
     this.updateDetailItems();
   }
@@ -211,7 +231,7 @@ export class ExpenseCommitteeComponent {
       const relationId = project.requestItemId || project.tempId;
       this.model.Budget_Request_Detail_Item.push({ Request_Item_Id: project.requestItemId || 0,
         Fk_Expense_Id: this.model.selectedExpenseTypeId, Fk_Request_Detail_Id: relationId,
-        Other_Name: 'COMMITTEE_PROJECT', Expense_Name: project.name || '', Total: this.getProjectTotal(project) });
+        Other_Name: 'COMMITTEE_PROJECT', Expense_Name: project.name || '', Total: 0 });
       project.sections.forEach(section => section.items.forEach(item => {
         if (!item.type && !item.qty && !item.times && !item.rate) return;
         const option = section.options.find(x => Number(x.Expense_Detial_Id || 0) === Number(item.type || 0));

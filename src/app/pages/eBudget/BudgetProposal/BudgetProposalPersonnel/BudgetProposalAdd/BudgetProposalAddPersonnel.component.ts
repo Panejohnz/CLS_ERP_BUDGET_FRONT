@@ -872,8 +872,8 @@ export class ProjectBudgetProposalAddPersonnelComponent {
         this.model.Budget_Request.FK_Project_Plan_Id,
 
       Total:
-        this.model.Total ||
-        this.model.Project_Plan.Total ||
+        this.model.Total ??
+        this.model.Project_Plan.Total ??
         0,
       Department_Id:
         this.model.Department_Id,
@@ -1352,6 +1352,7 @@ export class ProjectBudgetProposalAddPersonnelComponent {
       (this.model?.Budget_Request_Detail_Item || [])
         .filter((item: any) =>
           Number(item?.Fk_Expense_Id || 0) === selectedExpenseId &&
+          item?.Other_Name !== 'COMMITTEE_PROJECT' &&
           !this.isConstructionAllocationRow(item)
         );
 

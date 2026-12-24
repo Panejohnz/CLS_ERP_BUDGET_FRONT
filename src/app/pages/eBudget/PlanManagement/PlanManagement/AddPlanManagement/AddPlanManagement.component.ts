@@ -1813,7 +1813,8 @@ export class AddPlanManagementComponent
           group?.Expense_Group_Name || '';
 
         this.formTitle =
-          this.model.Budget_Plan?.Plan_Id
+          this.model.Budget_Plan?.Plan_Id &&
+          Number(expense?.Is_Adjust_List ?? expense?.is_adjust_list ?? 0) === 1
             ? this.model.planItemDisplayName || this.model.Budget_Plan.Project_Name ||
               this.model.Budget_Plan.Expense_List || expense?.Expense_Name || ''
             : expense?.Expense_Name || '';

@@ -336,6 +336,7 @@ export class PlanManagementComponent {
 
           this.model = {
             Budget_Type: 1,
+            planItemDisplayName: data.Project_Name || data.Expense_List || '',
             Budget_Plan:
               {
                 ...(res.Budget_Plan || {}),

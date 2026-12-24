@@ -129,7 +129,7 @@ export class ExpenseCommitteeComponent {
     headers.forEach((header: any) => {
       const requestId = Number(header.Request_Item_Id || 0);
       const relationId = Number(header.Fk_Request_Detail_Id || 0) || requestId || this.nextTempId--;
-      const project = this.createProject(header.Expense_Name || '', requestId, relationId);
+      const project = this.createProject(header.Expense_Detail || '', requestId, relationId);
       let children = details.filter((row: any) => Number(row.Fk_Request_Detail_Id || 0) === relationId);
       if (!children.length && project.name) {
         children = details.filter((row: any) => row.Expense_Name === project.name);
@@ -231,7 +231,7 @@ export class ExpenseCommitteeComponent {
       const relationId = project.requestItemId || project.tempId;
       this.model.Budget_Request_Detail_Item.push({ Request_Item_Id: project.requestItemId || 0,
         Fk_Expense_Id: this.model.selectedExpenseTypeId, Fk_Request_Detail_Id: relationId,
-        Other_Name: 'COMMITTEE_PROJECT', Expense_Name: project.name || '', Total: 0 });
+        Other_Name: 'COMMITTEE_PROJECT', Expense_Detail: project.name || '', Total: 0 });
       project.sections.forEach(section => section.items.forEach(item => {
         if (!item.type && !item.qty && !item.times && !item.rate) return;
         const option = section.options.find(x => Number(x.Expense_Detial_Id || 0) === Number(item.type || 0));

@@ -1813,7 +1813,10 @@ export class AddPlanManagementComponent
           group?.Expense_Group_Name || '';
 
         this.formTitle =
-          expense?.Expense_Name || '';
+          this.model.Budget_Plan?.Plan_Id
+            ? this.model.planItemDisplayName || this.model.Budget_Plan.Project_Name ||
+              this.model.Budget_Plan.Expense_List || expense?.Expense_Name || ''
+            : expense?.Expense_Name || '';
 
         this.dropdown_select =
           true;

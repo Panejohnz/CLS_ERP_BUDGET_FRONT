@@ -245,6 +245,11 @@ export class ExpenseTravelComponent {
 
     this.refreshExpenseDetailOptions();
     this.refreshDetailRateModes();
+    this.sections.forEach(section => section.details.forEach((detail: any) => {
+      detail.total = this.calculateDetailTotal(detail);
+      detail.grandTotal = detail.total;
+    }));
+    this.updateDetailItems();
 
   }
 
@@ -368,15 +373,16 @@ export class ExpenseTravelComponent {
 
   }
 
+  private calculateDetailTotal(d: any): number {
+    return (Number(d.times) || 0) *
+      (Number(d.peopleCount) || 0) *
+      (Number(d.dayCount) || 0) *
+      (Number(d.rate) || 0);
+  }
+
   calculate(d: any) {
 
-    d.total =
-
-      (Number(d.peopleCount) || 0) *
-
-      (Number(d.dayCount) || 0) *
-
-      (Number(d.rate) || 0);
+    d.total = this.calculateDetailTotal(d);
 
     d.perdiemTotal =
 
@@ -410,16 +416,7 @@ export class ExpenseTravelComponent {
 
       (Number(d.taxiRate) || 0);
 
-    d.grandTotal = Number(d.total) || (
-
-      d.perdiemTotal +
-
-      d.hotelTotal +
-
-      d.planeTotal +
-
-      d.taxiTotal
-    );
+    d.grandTotal = d.total;
 
     this.updateDetailItems();
 

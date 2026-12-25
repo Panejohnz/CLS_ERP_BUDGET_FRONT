@@ -115,11 +115,7 @@
                                 </td>
 
                                 <td>{{data.Budget_Type_Name}}</td>
-                                @if(data.Project_Name){
-                                <td>{{data.Project_Name}}</td>
-                                }@else {
-                                <td>{{data.Expense_Name}}</td>
-                                }
+                                <td>{{ getRequestDisplayName(data) }}</td>
 
 
                                 <td class=" text-end">

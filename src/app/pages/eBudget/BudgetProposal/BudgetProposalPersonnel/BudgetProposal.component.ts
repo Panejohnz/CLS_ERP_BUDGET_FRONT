@@ -108,6 +108,13 @@ export class ProjectBudgetProposalComponent {
       return sum + Number(item?.Total || 0);
     }, 0);
   }
+
+  getRequestDisplayName(item: any): string {
+    const name = String(item?.Project_Name || item?.Expense_Name || '').trim();
+    const detail = String(item?.Expense_Detail_Display || '').trim();
+    if (!detail || name.includes(detail)) return name;
+    return name ? `${name} (${detail})` : detail;
+  }
   userSession: any
 
   get isDepartmentLocked(): boolean {
@@ -310,7 +317,7 @@ export class ProjectBudgetProposalComponent {
       data = data.filter(x => [
         x.Department_Name, x.Department_Short_Name, x.Plan_Name, x.Product_Name,
         x.Activity_Name, x.Budget_Type_Name, x.Budget_Type, x.Project_Name, x.Expense_List,
-        x.Expense_Name, x.Status_Name, x.Total, formatAmount(x.Total)
+        x.Expense_Name, x.Expense_Detail_Display, x.Status_Name, x.Total, formatAmount(x.Total)
       ].some(value => String(value ?? '').toLowerCase().includes(keyword)));
 
     }

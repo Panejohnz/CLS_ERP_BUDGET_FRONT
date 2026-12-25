@@ -114,6 +114,9 @@
                                     }@else{
                                     {{data.Expense_List}}
                                     }
+                                    @if(data.Expense_Detail_Display && !(data.Expense_List || '').includes(data.Expense_Detail_Display)) {
+                                    ({{data.Expense_Detail_Display}})
+                                    }
                                 </td>
                                 <!-- <td>
                                     @if(data.Is_Adjust_List){
